@@ -1,0 +1,425 @@
+/* ==========================================================================
+   ABOLII | Royal Heritage Sarees — About Us Page Editorial Layer
+   Preserves reference minimalist editorial grid, proportions, and breakpoints
+   while adapting palette and typography refinements to ABOLII's luxury identity.
+   ========================================================================== */
+
+.template-page-about {
+  --abolii-charcoal: #1e181a;
+  --abolii-maroon: #6b1d2f;
+  --abolii-maroon-deep: #4e1321;
+  --abolii-gold: #b08d57;
+  --abolii-ivory: #faf7f2;
+  --abolii-muted: #5a4f52;
+  --abolii-hairline: rgba(176, 141, 87, 0.28);
+}
+
+/* Smooth anchor scrolling for Heritage nav link (#heritage) */
+html {
+  scroll-behavior: smooth;
+}
+
+#heritage {
+  scroll-margin-top: 90px;
+}
+
+/* Hero Brand Introduction — Section 0 */
+.template-page-about .abolii-about-hero .h3,
+.template-page-about .abolii-about-hero h1,
+.template-page-about .abolii-about-hero h2 {
+  color: var(--abolii-charcoal);
+  letter-spacing: 0.08em;
+}
+
+.template-page-about .abolii-about-tagline {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--abolii-maroon);
+  margin: 0 0 18px;
+}
+
+.template-page-about .abolii-about-hero-subtext {
+  max-width: 680px;
+  margin-inline: auto;
+  color: var(--abolii-charcoal);
+}
+
+.template-page-about .abolii-about-hero-subtext p {
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0 auto 12px;
+}
+
+.template-page-about .abolii-about-hero-subtext p:last-child {
+  margin-bottom: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .template-page-about .abolii-about-hero-subtext p {
+    font-size: 14.5px;
+  }
+}
+
+/* 50/50 Editorial Split Sections (Our Story, Our Philosophy, Brand Promise) */
+.template-page-about .media-with-content .media-block {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--abolii-ivory);
+}
+
+.template-page-about .media-with-content img.media-block__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.template-page-about .media-with-content:hover img.media-block__media {
+  transform: scale(1.02);
+}
+
+.template-page-about .media-with-content .media-with-content__content {
+  position: relative;
+  z-index: 2;
+}
+
+.template-page-about .media-with-content .media-with-content__content h2,
+.template-page-about .media-with-content .media-with-content__content .h4,
+.template-page-about .media-with-content .media-with-content__content .h5 {
+  color: var(--abolii-charcoal);
+  letter-spacing: 0.08em;
+}
+
+.template-page-about .abolii-section-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--abolii-maroon);
+  margin: 0 0 8px;
+}
+
+.template-page-about .abolii-lead-quote {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--abolii-maroon);
+  margin: 0 0 12px;
+}
+
+.template-page-about .media-with-content .rte p {
+  color: var(--abolii-muted);
+  line-height: 1.65;
+}
+
+/* Brand Promise list & Final CTA inside Section 4 */
+.template-page-about .abolii-promise-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-page-about .abolii-promise-list li {
+  position: relative;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--abolii-charcoal);
+  padding-inline: 0;
+}
+
+.template-page-about .abolii-promise-list li::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--abolii-gold);
+  margin-right: 8px;
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.template-page-about .abolii-final-cta-block {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--abolii-hairline);
+}
+
+.template-page-about .abolii-final-cta-title {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--abolii-charcoal);
+  margin: 0 0 8px;
+}
+
+.template-page-about .abolii-final-cta-copy {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--abolii-muted);
+  margin: 0 0 20px;
+}
+
+.template-page-about .abolii-about-cta {
+  position: relative;
+  z-index: 3;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 28px;
+  background-color: var(--abolii-maroon);
+  color: #ffffff;
+  border: 1px solid var(--abolii-maroon);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.template-page-about .abolii-about-cta:hover,
+.template-page-about .abolii-about-cta:focus-visible {
+  background-color: var(--abolii-maroon-deep);
+  border-color: var(--abolii-maroon-deep);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Section 3: Our Collections 6-Card Carousel */
+#shopify-section-template--20118394241186__carousel_aRX8rP .section-carousel {
+  width: 100%;
+  min-height: 0 !important;
+  height: auto !important;
+  --gap: 20px;
+  --padding-block-start: 28px;
+  --padding-block-end: 32px;
+  padding-block: 28px 32px !important;
+  row-gap: 20px !important;
+  gap: 20px !important;
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-section-template--20118394241186__carousel_aRX8rP .section-carousel {
+    --gap: 16px;
+    --padding-block-start: 20px;
+    --padding-block-end: 24px;
+    padding-block: 20px 24px !important;
+    row-gap: 16px !important;
+    gap: 16px !important;
+  }
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP .text-block--section_heading_fQfhVh {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP .text-block--section_heading_fQfhVh h2 {
+  margin: 0 !important;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP .force-full-width,
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-component,
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-container {
+  width: 100%;
+  display: block;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-container {
+  container-type: normal !important;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-component {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0 !important;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-slides {
+  width: 100%;
+  min-height: 0 !important;
+  height: auto !important;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--carousel-gap, 36px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP slideshow-slides::-webkit-scrollbar {
+  display: none;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP .card {
+  flex: 0 0 auto;
+  height: auto;
+  align-self: flex-start;
+  width: calc((100% - (var(--carousel-gap, 18px) * (var(--carousel-mobile-columns, 2) - 1))) / var(--carousel-mobile-columns, 2));
+  scroll-snap-align: start;
+}
+
+#shopify-section-template--20118394241186__carousel_aRX8rP .card__content,
+#shopify-section-template--20118394241186__carousel_aRX8rP .card__inner {
+  justify-content: flex-start !important;
+  --vertical-alignment: flex-start;
+  --vertical-alignment-mobile: flex-start;
+}
+
+@media screen and (min-width: 750px) {
+  #shopify-section-template--20118394241186__carousel_aRX8rP .card {
+    width: calc((100% - (var(--carousel-gap, 36px) * (var(--carousel-columns, 6) - 1))) / var(--carousel-columns, 6));
+  }
+}
+
+.template-page-about .section-carousel .section-carousel__subtitle {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--abolii-maroon);
+  margin: 0;
+  text-align: center;
+}
+
+.template-page-about .section-carousel .image-block {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--abolii-ivory);
+}
+
+.template-page-about .section-carousel .card__media img,
+.template-page-about .section-carousel .image-block__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.template-page-about .section-carousel .card:hover .image-block__image {
+  transform: scale(1.03);
+}
+
+.template-page-about .section-carousel .card__title {
+  color: var(--abolii-charcoal);
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+.template-page-about .section-carousel .card:hover .card__title {
+  color: var(--abolii-maroon);
+}
+
+/* Section 5: Follow Us Editorial 6-Tile Grid (Mirrors reference instafeed) */
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-container {
+  position: relative;
+  width: 100%;
+  padding-top: 125%; /* 4:5 portrait ratio */
+  overflow: hidden;
+  background-color: var(--abolii-ivory);
+}
+
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-container img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-item:hover img {
+  transform: scale(1.03);
+}
+
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-hover-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 24, 26, 0.42);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-item:hover .instafeed-hover-layer,
+.template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-item:focus-within .instafeed-hover-layer {
+  opacity: 1;
+}
+
+@media screen and (max-width: 749px) {
+  .template-page-about .instagram-feed #abolii-insta-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-wrapper {
+    display: contents;
+  }
+
+  .template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-item {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .template-page-about .instagram-feed #abolii-insta-gallery .instafeed-new-layout-wrapper {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 36px;
+  }
+}
+
+.template-page-about .instagram-feed__footer a {
+  color: var(--abolii-charcoal);
+  text-decoration: none;
+  border-bottom: 1px solid var(--abolii-gold);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.template-page-about .instagram-feed__footer a:hover {
+  color: var(--abolii-maroon);
+  border-color: var(--abolii-maroon);
+}

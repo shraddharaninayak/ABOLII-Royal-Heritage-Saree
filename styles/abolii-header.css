@@ -1,0 +1,434 @@
+/* ==========================================================================
+   ABOLII | Royal Heritage Sarees — Header & Navigation Styles
+   Preserves reference structure, grid, proportions, and floating behavior
+   with ABOLII royal heritage colour palette & typography.
+   ========================================================================== */
+
+:root {
+  --abolii-maroon: #6B1D2F;
+  --abolii-maroon-deep: #4A1220;
+  --abolii-gold: #B08D57;
+  --abolii-ink: #1E181A;
+  --abolii-ivory: #FCF9F5;
+  --abolii-white: #FFFFFF;
+  --abolii-border-subtle: rgba(107, 29, 47, 0.14);
+}
+
+/* Override primary accent inside header & search/drawer without touching body sections */
+#header-group,
+#search-modal {
+  --color-primary-button-background: rgb(107 29 47 / 1);
+  --color-primary-button-border: rgb(107 29 47 / 1);
+  --color-primary-button-hover-background: rgb(74 18 32 / 1);
+  --color-primary-button-hover-border: rgb(74 18 32 / 1);
+}
+
+/* Base header surface when opaque / scrolled / inner pages */
+#header-group .header .header__row {
+  background-color: var(--header-bg-color, var(--abolii-white));
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+#header-group .header.nav-scrolled .header__row,
+#header-group .header:not([transparent]) .header__row {
+  background-color: var(--abolii-ivory);
+  color: var(--abolii-ink);
+  --color-foreground: rgb(30 24 26 / 1);
+  --color-foreground-rgb: 30 24 26;
+  border: 1px solid var(--abolii-border-subtle);
+  box-shadow: 0 4px 20px rgba(30, 24, 26, 0.08);
+}
+
+/* Ensure transparent top-of-page home state stays crisp white over dark hero */
+body.template-index #header-group .header.color-scheme-6[data-sticky-state="inactive"] .header__row:not(:has(.mega-menu__list:hover, .menu-list__link[aria-haspopup]:is(:hover, [aria-expanded="true"]))) {
+  background-color: transparent;
+  color: var(--abolii-white);
+  --color-foreground: rgb(255 255 255 / 1);
+  --color-foreground-rgb: 255 255 255;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ABOLII Stacked Wordmark Logo (matches 216x42 desktop / responsive mobile proportions) */
+#header-group .header__column--center {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#header-group .header-logo {
+  max-width: 100%;
+}
+
+.abolii-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--header-logo-image-width, 216px);
+  height: var(--header-logo-image-height, 42px);
+  max-width: 100%;
+  text-align: center;
+  line-height: 1;
+  user-select: none;
+}
+
+.abolii-wordmark__brand {
+  font-family: 'Cormorant Garamond', 'Didot', 'Bodoni MT', 'Times New Roman', Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em; /* optically center tracked text */
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.abolii-wordmark__tagline {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  line-height: 1.25;
+  margin-top: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.abolii-wordmark--dark .abolii-wordmark__brand {
+  color: var(--abolii-ink);
+}
+
+.abolii-wordmark--dark .abolii-wordmark__tagline {
+  color: var(--abolii-maroon);
+}
+
+.abolii-wordmark--light .abolii-wordmark__brand {
+  color: var(--abolii-white);
+}
+
+.abolii-wordmark--light .abolii-wordmark__tagline {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Mobile header layout & proportions: prevent right-edge clipping on <= 749px */
+@media screen and (max-width: 749px) {
+  .abolii-wordmark {
+    width: auto;
+    height: var(--header-logo-image-height-mobile, 40px);
+    max-width: 100%;
+  }
+
+  .abolii-wordmark__brand {
+    font-size: 19px;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+  }
+
+  .abolii-wordmark__tagline {
+    font-size: 7.2px;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+  }
+}
+
+@media screen and (max-width: 585px) {
+  #header-group .header .header__row .header__columns {
+    --header-mobile-bookend: 38px;
+    --header-template-columns: var(--header-mobile-bookend) var(--header-mobile-bookend) minmax(0, 1fr) var(--header-mobile-bookend) var(--header-mobile-bookend);
+    padding-inline: 10px;
+  }
+
+  .abolii-wordmark__brand {
+    font-size: 17px;
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+  }
+
+  .abolii-wordmark__tagline {
+    font-size: 6.5px;
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+  }
+
+  #header-group .header .header__row .header__columns .header__column--right header-actions {
+    gap: 12px;
+  }
+
+  #header-group .header .header__row .header__columns .header__column--right header-actions .cart-drawer {
+    padding-right: 10px;
+  }
+
+  #header-group .header .header__row .header__columns .header__column--right header-actions .cart-drawer .header-actions__cart-icon .cart-bubble {
+    right: -10px;
+  }
+}
+
+/* Header icon & trigger hover polish */
+#header-group .header__icon--menu,
+#header-group .header-actions__action,
+#header-group .search-action .header-actions__action {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+#header-group .header.nav-scrolled .header__icon--menu:hover,
+#header-group .header.nav-scrolled .header-actions__action:hover,
+#header-group .header:not([transparent]) .header__icon--menu:hover,
+#header-group .header:not([transparent]) .header-actions__action:hover {
+  color: var(--abolii-maroon);
+}
+
+body.template-index #header-group .header[data-sticky-state="inactive"] .header__icon--menu:hover,
+body.template-index #header-group .header[data-sticky-state="inactive"] .header-actions__action:hover {
+  opacity: 0.78;
+}
+
+/* Ensure Shopping Bag anchor behaves identically to reference button */
+#header-group .header-actions__action[aria-label="Shopping Bag"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Badge colors: Royal Maroon (#6B1D2F) with crisp white count */
+#header-group wishlist-icon :is(.iwishDrawer, .iwishPage) .iwish-counter,
+#header-group cart-icon .cart-bubble__background,
+body.template-index .header.color-scheme-6[data-sticky-state="inactive"] wishlist-icon :is(.iwishDrawer, .iwishPage) .iwish-counter,
+body.template-index .header.color-scheme-6[data-sticky-state="inactive"] cart-icon .cart-bubble__background {
+  background-color: var(--abolii-maroon) !important;
+  color: var(--abolii-white) !important;
+}
+
+body.template-index .header.color-scheme-6[data-sticky-state="inactive"] cart-icon .cart-bubble__text,
+#header-group cart-icon .cart-bubble__text {
+  color: var(--abolii-white) !important;
+}
+
+/* Menu Drawer ABOLII Royal Ivory Styling */
+#header-group .header-drawer .menu-drawer {
+  background-color: var(--abolii-ivory);
+  color: var(--abolii-ink);
+  --color-background: rgb(252 249 245 / 1);
+  --color-background-rgb: 252 249 245;
+  --color-foreground: rgb(30 24 26 / 1);
+  --color-foreground-rgb: 30 24 26;
+  border-right: 1px solid var(--abolii-border-subtle);
+}
+
+/* Ensure drawer action buttons & search close button are always clickable */
+#header-group .menu-drawer__actions {
+  position: relative;
+  z-index: 20;
+}
+
+#header-group .menu-drawer__close-button,
+#search-modal .predictive-search__close-modal-button {
+  position: relative;
+  z-index: 25;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent !important;
+  border: 0;
+  color: var(--abolii-ink);
+}
+
+#search-modal .predictive-search__close-modal-button {
+  position: absolute;
+}
+
+#header-group .menu-drawer__close-button > *,
+#search-modal .predictive-search__close-modal-button > *,
+#header-group [data-abolii-open-search] > * {
+  pointer-events: none;
+}
+
+/* Keep closed menu drawer non-interactive */
+#Details-menu-drawer-container:not([open]) .menu-drawer,
+#Details-menu-drawer-container:not([open]) .menu-drawer__backdrop {
+  pointer-events: none;
+}
+
+#Details-menu-drawer-container.menu-open .menu-drawer,
+#Details-menu-drawer-container[open].menu-open .menu-drawer {
+  transform: translate(0);
+  visibility: visible;
+  opacity: 1;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+#Details-menu-drawer-container.menu-open .menu-drawer__backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Drawer menu item styling & active/hover highlights */
+#header-group .menu-drawer__menu-item--mainlist {
+  color: var(--abolii-ink);
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+#header-group .menu-drawer__menu-item--mainlist:hover,
+#header-group .menu-drawer__menu-item--mainlist.menu-drawer__menu-item--active {
+  color: var(--abolii-maroon);
+}
+
+#header-group .menu-drawer__list-item--deep details[open] > summary.menu-drawer__menu-item--mainlist {
+  color: var(--abolii-maroon);
+  opacity: 0.72;
+}
+
+#header-group .menu-drawer__list-item--deep details[open] > summary.menu-drawer__menu-item--mainlist .icon-plus .horizontal {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+#header-group .menu-drawer__menu--childlist .menu-drawer__menu-item--child {
+  color: rgba(30, 24, 26, 0.76);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+#header-group .menu-drawer__menu--childlist .menu-drawer__menu-item--child:hover {
+  color: var(--abolii-maroon);
+  transform: translateX(3px);
+}
+
+/* Smooth reveal for hover/click dropdown childlists */
+#header-group .menu-drawer__list-item--deep details[open] > .menu-drawer__menu--childlist {
+  animation: aboliiDropdownFade 0.2s ease forwards;
+}
+
+@keyframes aboliiDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile drawer Account & Wishlist utility links visibility (< 586px) */
+@media screen and (max-width: 585px) {
+  #header-group .header-drawer .menu-drawer .menu-drawer__navigation .menu-drawer__menu .menu-drawer__list-item--flat.for-mobile {
+    display: flex;
+  }
+}
+
+/* Search Modal ABOLII Ivory Styling & Live Results */
+#search-modal .predictive-search {
+  background-color: var(--abolii-ivory);
+  color: var(--abolii-ink);
+  --color-background: rgb(252 249 245 / 1);
+  --color-background-rgb: 252 249 245;
+  --color-foreground: rgb(30 24 26 / 1);
+  --color-foreground-rgb: 30 24 26;
+}
+
+#search-modal .search-modal__content.dialog-modal {
+  background-color: var(--abolii-ivory);
+  border-right: 1px solid var(--abolii-border-subtle);
+  box-shadow: 0 4px 24px rgba(30, 24, 26, 0.16);
+}
+
+#search-modal .search-modal__content.dialog-modal[open] .predictive-search-form {
+  display: block;
+}
+
+#search-modal .dialog-modal .predictive-search-form__header {
+  background-color: var(--abolii-ivory);
+}
+
+#search-modal .dialog-modal .predictive-search-form__header-inner .search-input {
+  border-color: rgba(30, 24, 26, 0.45);
+  background-color: var(--abolii-white);
+  color: var(--abolii-ink);
+  transition: border-color 0.2s ease;
+}
+
+#search-modal .dialog-modal .predictive-search-form__header-inner .search-input:focus {
+  border-color: var(--abolii-maroon);
+  outline: none;
+}
+
+#search-modal .popular-searches a,
+#search-modal .abolii-popular-search-btn {
+  color: var(--abolii-ink);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: color 0.18s ease;
+}
+
+#search-modal .popular-searches a:hover,
+#search-modal .abolii-popular-search-btn:hover {
+  color: var(--abolii-maroon);
+}
+
+/* Live Search Results inside Drawer */
+.abolii-search-results {
+  padding: 0 2.25rem 2rem;
+}
+
+.abolii-search-results__group {
+  margin-bottom: 1.5rem;
+}
+
+.abolii-search-results__heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--abolii-maroon);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--abolii-border-subtle);
+}
+
+.abolii-search-results__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.abolii-search-results__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  color: var(--abolii-ink);
+  text-decoration: none;
+  font-size: 13px;
+  text-transform: uppercase;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.abolii-search-results__link:hover {
+  color: var(--abolii-maroon);
+  transform: translateX(2px);
+}
+
+.abolii-search-results__meta {
+  font-size: 11px;
+  color: rgba(30, 24, 26, 0.6);
+  text-transform: none;
+  flex-shrink: 0;
+}
+
+.abolii-search-results__empty {
+  font-size: 13px;
+  color: rgba(30, 24, 26, 0.7);
+  margin: 0.5rem 0 1rem;
+  line-height: 1.45;
+}
