@@ -757,16 +757,28 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
 }
 
 /* ==========================================================================
-   Footer Group Luxury Palette Shift (Royal Burgundy-Noir replaces Navy on Home)
+   Footer Group Luxury Palette Shift (Warm Beige #E8DDCC with Dark Charcoal Ink)
    ========================================================================== */
+body.template-index .theme-footer-group,
+body.template-index .theme-footer-group .shopify-section-group-footer-group,
+body.template-index .theme-footer-group .section-background,
 body.template-index .theme-footer-group .color-scheme-7 {
-  --color-background: rgb(34 15 20 / 1);
-  --color-background-rgb: 34 15 20;
-  --color-foreground: rgb(252 249 245 / 1);
-  --color-foreground-heading: rgb(255 255 255 / 1);
-  --color-border: rgb(176 141 87 / 0.25);
-  --color-border-rgb: 176 141 87;
-  background-color: #220F14;
+  --color-background: rgb(232 221 204 / 1);
+  --color-background-rgb: 232 221 204;
+  --color-foreground: rgb(30 24 26 / 1);
+  --color-foreground-rgb: 30 24 26;
+  --color-foreground-heading: rgb(30 24 26 / 1);
+  --color-border: rgb(30 24 26 / 0.16);
+  --color-border-rgb: 30 24 26;
+  --color-primary: rgb(30 24 26 / 1);
+  --color-primary-hover: rgb(107 29 47 / 1);
+  background-color: #E8DDCC;
+  color: #1E181A;
+}
+
+body.template-index .theme-footer-group input::placeholder {
+  color: rgba(30, 24, 26, 0.65) !important;
+  opacity: 1;
 }
 
 body.template-index #shopify-section-sections--20118389358754__media_with_content_WwqjPK .media-block img {
@@ -782,7 +794,7 @@ body.template-index .abolii-campaign-kicker {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #E3C38D;
+  color: #6B1D2F;
   margin: 0 0 6px;
 }
 
@@ -792,8 +804,8 @@ body.template-index .abolii-campaign-cta {
   justify-content: center;
   min-height: 42px;
   padding: 10px 24px;
-  border: 1px solid rgba(227, 195, 141, 0.72);
-  color: #FFFFFF;
+  border: 1px solid rgba(30, 24, 26, 0.55);
+  color: #1E181A;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -804,8 +816,8 @@ body.template-index .abolii-campaign-cta {
 }
 
 body.template-index .abolii-campaign-cta:hover {
-  background-color: #FFFFFF;
-  color: #220F14;
+  background-color: #1E181A;
+  color: #E8DDCC;
 }
 
 body.template-index,
@@ -842,7 +854,7 @@ body.template-index .theme-footer-group .utilities {
 .abolii-newsletter-status {
   margin-top: 8px;
   font-size: 12px;
-  color: #E3C38D;
+  color: #6B1D2F;
   min-height: 18px;
 }
 

@@ -24,17 +24,28 @@ html, body {
 }
 
 /* ==========================================================================
-   Footer Group Luxury Identity (Consistent across ALL 50 pages)
+   Footer Group Luxury Identity (Consistent Warm Beige #E8DDCC across ALL 50 pages)
    ========================================================================== */
+.theme-footer-group,
+.theme-footer-group .shopify-section-group-footer-group,
+.theme-footer-group .section-background,
 .theme-footer-group .color-scheme-7 {
-  --color-background: rgb(34 15 20 / 1);
-  --color-background-rgb: 34 15 20;
-  --color-foreground: rgb(252 249 245 / 1);
-  --color-foreground-heading: rgb(255 255 255 / 1);
-  --color-border: rgb(176 141 87 / 0.25);
-  --color-border-rgb: 176 141 87;
-  background-color: #220F14;
-  color: #FCF9F5;
+  --color-background: rgb(232 221 204 / 1);
+  --color-background-rgb: 232 221 204;
+  --color-foreground: rgb(30 24 26 / 1);
+  --color-foreground-rgb: 30 24 26;
+  --color-foreground-heading: rgb(30 24 26 / 1);
+  --color-border: rgb(30 24 26 / 0.16);
+  --color-border-rgb: 30 24 26;
+  --color-primary: rgb(30 24 26 / 1);
+  --color-primary-hover: rgb(107 29 47 / 1);
+  background-color: #E8DDCC;
+  color: #1E181A;
+}
+
+.theme-footer-group input::placeholder {
+  color: rgba(30, 24, 26, 0.65) !important;
+  opacity: 1;
 }
 
 .theme-footer-group #shopify-section-sections--20118389358754__media_with_content_WwqjPK .media-block img {
@@ -50,7 +61,7 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #E3C38D;
+  color: #6B1D2F;
   margin: 0 0 6px;
 }
 
@@ -60,8 +71,8 @@ html, body {
   justify-content: center;
   min-height: 42px;
   padding: 10px 24px;
-  border: 1px solid rgba(227, 195, 141, 0.72);
-  color: #FFFFFF;
+  border: 1px solid rgba(30, 24, 26, 0.55);
+  color: #1E181A;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -72,8 +83,8 @@ html, body {
 }
 
 .abolii-campaign-cta:hover {
-  background-color: #FFFFFF;
-  color: #220F14;
+  background-color: #1E181A;
+  color: #E8DDCC;
 }
 
 .theme-footer-group .footer-utilities__group-copyright,
@@ -91,7 +102,7 @@ html, body {
 .abolii-newsletter-status {
   margin-top: 8px;
   font-size: 12px;
-  color: #E3C38D;
+  color: #6B1D2F;
   min-height: 18px;
 }
 
