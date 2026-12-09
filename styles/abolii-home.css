@@ -268,29 +268,67 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
 }
 
 /* ==========================================================================
-   Section 2: NEW ARRIVALS 4x2 Product Grid (Reference Atticus Card Anatomy)
+   Section 2: NEW ARRIVALS Single-Row 4-Column Product Showcase (+ Swipeable Mobile Carousel)
    ========================================================================== */
 #shopify-section-template--20118394142882__product_list_fa6P9H .resource-list--grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 36px;
-  row-gap: 32px;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 32px !important;
+  row-gap: 0 !important;
+  gap: 32px !important;
   width: 100%;
+  align-items: stretch;
+  position: relative;
+  z-index: 1;
 }
 
 @media screen and (max-width: 1024px) {
   #shopify-section-template--20118394142882__product_list_fa6P9H .resource-list--grid {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 18px;
-    row-gap: 24px;
+    grid-template-columns: none !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: calc(40% - 10px);
+    column-gap: 18px !important;
+    gap: 18px !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 4px;
   }
+  #shopify-section-template--20118394142882__product_list_fa6P9H .resource-list--grid::-webkit-scrollbar {
+    display: none;
+  }
+  #shopify-section-template--20118394142882__product_list_fa6P9H .resource-list__item {
+    scroll-snap-align: start;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-section-template--20118394142882__product_list_fa6P9H .resource-list--grid {
+    grid-auto-columns: calc(64% - 10px);
+    column-gap: 14px !important;
+    gap: 14px !important;
+  }
+}
+
+#shopify-section-template--20118394142882__product_list_fa6P9H .resource-list__item {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .abolii-product-card {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100%;
+  min-width: 0;
 }
 
 .abolii-product-card__media {
@@ -433,7 +471,8 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 6px;
   font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -526,56 +565,152 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
 }
 
 /* ==========================================================================
-   Section 4: OUR COLLECTIONS (Symmetrical 3x2 Desktop / 2-Col Mobile Grid)
+   Section 4: OUR COLLECTIONS (Merged Dynamic Animated Editorial Collage)
    ========================================================================== */
-#shopify-section-template--20118394142882__collection_list_HAnBFJ .section-resource-list {
-  --padding-block-start: 28px !important;
-  --padding-block-end: 64px !important;
-  row-gap: 20px !important;
-  gap: 20px !important;
+#shopify-section-template--20118394142882__collection_list_HAnBFJ {
+  --collage-h: 500px;
+  --collage-gap: 16px;
+  --collage-radius: 20px;
+  background-color: var(--abolii-white);
+  padding-block: 44px 56px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
 }
 
-#shopify-section-template--20118394142882__collection_list_HAnBFJ .abolii-collections-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 36px;
-  row-gap: 32px;
+#shopify-section-template--20118394142882__collection_list_HAnBFJ .abolii-collections-head {
+  padding-bottom: 18px;
+}
+
+.abolii-collections-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 14px;
+}
+
+.abolii-collections-nav__link {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--abolii-muted);
+  text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.abolii-collections-nav__link:hover,
+.abolii-collections-nav__link.is-featured {
+  color: var(--abolii-maroon);
+  border-bottom-color: rgba(176, 141, 87, 0.72);
+}
+
+.abolii-collage-viewport {
+  position: relative;
   width: 100%;
-  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding-block: 6px;
   box-sizing: border-box;
 }
 
-@media screen and (max-width: 1024px) {
-  #shopify-section-template--20118394142882__collection_list_HAnBFJ .abolii-collections-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
-    row-gap: 24px;
-  }
-}
-
-@media screen and (max-width: 540px) {
-  #shopify-section-template--20118394142882__collection_list_HAnBFJ .abolii-collections-grid {
-    column-gap: 14px;
-    row-gap: 20px;
-  }
-}
-
-.abolii-collection-card {
-  position: relative;
+.abolii-collage-track {
   display: flex;
-  flex-direction: column;
+  width: max-content;
+  will-change: transform;
+  animation: aboliiCollageLoop 46s linear infinite;
+}
+
+.abolii-collage-viewport:hover .abolii-collage-track,
+.abolii-collage-viewport:focus-within .abolii-collage-track {
+  animation-play-state: paused;
+}
+
+@keyframes aboliiCollageLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.abolii-collage-group {
+  display: flex;
+  align-items: stretch;
+  gap: var(--collage-gap);
+  padding-right: var(--collage-gap);
+  flex-shrink: 0;
+}
+
+.abolii-collage-col {
+  height: var(--collage-h);
+  display: grid;
+  gap: var(--collage-gap);
+  flex-shrink: 0;
   min-width: 0;
 }
 
-.abolii-collection-card__image-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background-color: var(--abolii-ivory);
+.abolii-collage-col--single {
+  grid-template-rows: minmax(0, 1fr);
 }
 
-.abolii-collection-card__image-wrap img {
+.abolii-collage-col--duo {
+  width: 390px;
+}
+
+.abolii-collage-col--tall {
+  width: 365px;
+}
+
+.abolii-collage-col--wide {
+  width: 500px;
+}
+
+.abolii-collage-col--stack-a {
+  width: 270px;
+  grid-template-rows: 46fr 54fr;
+}
+
+.abolii-collage-col--stack-b {
+  width: 295px;
+  grid-template-rows: 56fr 44fr;
+}
+
+.abolii-collage-col--stack-c {
+  width: 270px;
+  grid-template-rows: 45fr 55fr;
+}
+
+.abolii-collage-col--stack-d {
+  width: 285px;
+  grid-template-rows: 54fr 46fr;
+}
+
+.abolii-collage-col--stack-e {
+  width: 270px;
+  grid-template-rows: 47fr 53fr;
+}
+
+.abolii-collage-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--collage-radius);
+  overflow: hidden;
+  background-color: var(--abolii-ivory);
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(30, 24, 26, 0.05);
+}
+
+.abolii-collage-card img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -584,43 +719,317 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.abolii-collection-card:hover .abolii-collection-card__image-wrap img {
-  transform: scale(1.03);
+.abolii-collage-card--festive img {
+  object-position: center 30%;
 }
 
-.abolii-collection-card__title {
-  font-size: 16px;
+.abolii-collage-card--craft img {
+  object-position: center center;
+}
+
+.abolii-collage-card:hover img {
+  transform: scale(1.045);
+}
+
+.abolii-collage-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(24, 14, 17, 0.72) 0%,
+    rgba(24, 14, 17, 0.22) 34%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+}
+
+.abolii-collage-card:hover .abolii-collage-card__scrim,
+.abolii-collage-card:focus-visible .abolii-collage-card__scrim {
+  opacity: 1;
+}
+
+.abolii-collage-card__caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #FFFFFF;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.abolii-collage-card:hover .abolii-collage-card__caption,
+.abolii-collage-card:focus-visible .abolii-collage-card__caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.abolii-collage-card__kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #E3C38D;
+}
+
+.abolii-collage-card__label {
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--abolii-ink);
-  margin: 12px 0 4px;
+  color: #FFFFFF;
 }
 
-.abolii-collection-card__desc {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--abolii-muted);
-  margin: 0 0 8px;
+@media screen and (max-width: 1024px) {
+  #shopify-section-template--20118394142882__collection_list_HAnBFJ {
+    --collage-h: 410px;
+    --collage-gap: 14px;
+    --collage-radius: 18px;
+    padding-block: 36px 48px;
+  }
+  .abolii-collage-col--duo { width: 320px; }
+  .abolii-collage-col--tall { width: 300px; }
+  .abolii-collage-col--wide { width: 410px; }
+  .abolii-collage-col--stack-a,
+  .abolii-collage-col--stack-c,
+  .abolii-collage-col--stack-e { width: 220px; }
+  .abolii-collage-col--stack-b { width: 240px; }
+  .abolii-collage-col--stack-d { width: 235px; }
 }
 
-.abolii-collection-card__cta {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--abolii-maroon);
-  text-decoration: none;
-  display: inline-block;
-  align-self: flex-start;
-  border-bottom: 1px solid rgba(176, 141, 87, 0.5);
-  padding-bottom: 2px;
+@media screen and (max-width: 640px) {
+  #shopify-section-template--20118394142882__collection_list_HAnBFJ {
+    --collage-h: 320px;
+    --collage-gap: 12px;
+    --collage-radius: 14px;
+    padding-block: 28px 38px;
+  }
+  .abolii-collections-nav {
+    gap: 6px 14px;
+  }
+  .abolii-collections-nav__link {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .abolii-collage-col--duo { width: 245px; }
+  .abolii-collage-col--tall { width: 230px; }
+  .abolii-collage-col--wide { width: 315px; }
+  .abolii-collage-col--stack-a,
+  .abolii-collage-col--stack-c,
+  .abolii-collage-col--stack-e { width: 170px; }
+  .abolii-collage-col--stack-b { width: 186px; }
+  .abolii-collage-col--stack-d { width: 180px; }
+  .abolii-collage-track {
+    animation-duration: 36s;
+  }
 }
 
-.abolii-collection-card a.abolii-collection-card__overlay {
+@media (prefers-reduced-motion: reduce) {
+  .abolii-collage-viewport {
+    overflow-x: auto;
+  }
+  .abolii-collage-track {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Section 4B: SHOP ALL PROMOTIONAL BANNER (Nishorama-Inspired Full-Width Banner)
+   ========================================================================== */
+#shopify-section-template--20118394142882__shop_all_banner {
+  background-color: var(--abolii-white);
+  padding: 16px 24px 56px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.abolii-shopall-banner {
+  position: relative;
+  width: 100%;
+  min-height: 540px;
+  height: clamp(500px, 68vh, 660px);
+  border-radius: 26px;
+  overflow: hidden;
+  background-color: var(--abolii-maroon-noir);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 20px 50px rgba(34, 15, 20, 0.12);
+}
+
+.abolii-shopall-banner__media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.abolii-shopall-banner__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 24%;
+  display: block;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.abolii-shopall-banner:hover .abolii-shopall-banner__media img {
+  transform: scale(1.035);
+}
+
+.abolii-shopall-banner__scrim {
   position: absolute;
   inset: 0;
   z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 12, 16, 0.84) 0%,
+    rgba(28, 12, 16, 0.56) 44%,
+    rgba(28, 12, 16, 0.18) 76%,
+    rgba(28, 12, 16, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.abolii-shopall-banner__content {
+  position: relative;
+  z-index: 3;
+  max-width: 600px;
+  padding: 48px 56px;
+  color: var(--abolii-white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.abolii-shopall-banner__kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--abolii-gold-light);
+  margin: 0;
+}
+
+.abolii-shopall-banner__heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.abolii-shopall-banner__subtitle {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(252, 249, 245, 0.92);
+  margin: 0 0 8px;
+  max-width: 460px;
+}
+
+.abolii-shopall-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 32px;
+  border-radius: 999px;
+  background-color: var(--abolii-ivory);
+  color: var(--abolii-maroon-deep);
+  border: 1px solid rgba(227, 195, 141, 0.72);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(18, 8, 11, 0.26);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.abolii-shopall-banner__cta-arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.abolii-shopall-banner__cta:hover {
+  background-color: var(--abolii-maroon);
+  color: #FFFFFF;
+  border-color: var(--abolii-gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(18, 8, 11, 0.36);
+}
+
+.abolii-shopall-banner__cta:hover .abolii-shopall-banner__cta-arrow {
+  transform: translateX(4px);
+}
+
+@media screen and (max-width: 1024px) {
+  #shopify-section-template--20118394142882__shop_all_banner {
+    padding: 12px 18px 44px;
+  }
+  .abolii-shopall-banner {
+    min-height: 460px;
+    height: 520px;
+    border-radius: 22px;
+  }
+  .abolii-shopall-banner__content {
+    padding: 36px 36px;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-section-template--20118394142882__shop_all_banner {
+    padding: 8px 14px 36px;
+  }
+  .abolii-shopall-banner {
+    min-height: 450px;
+    height: 480px;
+    border-radius: 20px;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+  }
+  .abolii-shopall-banner__media img {
+    object-position: 56% 18%;
+  }
+  .abolii-shopall-banner__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(28, 12, 16, 0.14) 0%,
+      rgba(28, 12, 16, 0.44) 48%,
+      rgba(24, 10, 14, 0.88) 100%
+    );
+  }
+  .abolii-shopall-banner__content {
+    align-items: center;
+    padding: 30px 22px 34px;
+    max-width: 100%;
+    gap: 10px;
+  }
+  .abolii-shopall-banner__heading {
+    font-size: 30px;
+  }
+  .abolii-shopall-banner__subtitle {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .abolii-shopall-banner__cta {
+    min-height: 44px;
+    padding: 11px 26px;
+    font-size: 11px;
+  }
 }
 
 /* ==========================================================================
@@ -686,75 +1095,7 @@ body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__content-w
   margin: 0;
 }
 
-/* ==========================================================================
-   Section 7: THE WORLD OF ABOLII (6-Col Desktop / 3x2 Mobile Social Gallery)
-   ========================================================================== */
-#shopify-section-template--20118394142882__instafeed_pCpGap #abolii-home-gallery {
-  width: 100%;
-}
-
-#shopify-section-template--20118394142882__instafeed_pCpGap .abolii-ig-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 36px;
-  width: 100%;
-}
-
-@media screen and (max-width: 1024px) {
-  #shopify-section-template--20118394142882__instafeed_pCpGap .abolii-ig-grid {
-    gap: 18px;
-  }
-}
-
-@media screen and (max-width: 749px) {
-  #shopify-section-template--20118394142882__instafeed_pCpGap .abolii-ig-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-}
-
-.abolii-ig-tile {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background-color: var(--abolii-ivory);
-}
-
-.abolii-ig-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  display: block;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.abolii-ig-tile:hover img {
-  transform: scale(1.04);
-}
-
-.abolii-ig-tile__overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(30, 24, 26, 0.44);
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: center;
-  padding: 12px;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.abolii-ig-tile:hover .abolii-ig-tile__overlay {
-  opacity: 1;
-}
+/* (THE WORLD OF ABOLII visual gallery has been unified into Section 4: OUR COLLECTIONS above) */
 
 /* ==========================================================================
    Footer Group Luxury Palette Shift (Warm Beige #E8DDCC with Dark Charcoal Ink)
@@ -829,7 +1170,6 @@ body.template-index .theme-footer-group {
 
 body.template-index .section--page-width > .abolii-header-row,
 body.template-index .section--page-width > .resource-list,
-body.template-index .section--page-width > .abolii-collections-grid,
 body.template-index .section--page-width > .abolii-heritage-grid {
   width: 100%;
   min-width: 0;

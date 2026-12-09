@@ -1,0 +1,879 @@
+/* ==========================================================================
+   ABOLII | Royal Heritage Sarees — Dedicated Product Details Page Stylesheet
+   Uses ABOLII palette (Deep Burgundy #6B1D2F, Warm Ivory #FCF9F5,
+   Champagne Gold #B08D57 / #E3C38D, Charcoal Ink #1E181A) & Editorial Typography.
+   ========================================================================== */
+
+:root {
+  --pdp-burgundy: #6B1D2F;
+  --pdp-burgundy-deep: #4A1220;
+  --pdp-noir: #220F14;
+  --pdp-ivory: #FCF9F5;
+  --pdp-ivory-soft: #F6EFE6;
+  --pdp-gold: #B08D57;
+  --pdp-gold-light: #E3C38D;
+  --pdp-ink: #1E181A;
+  --pdp-muted: #5A4F52;
+  --pdp-border: rgba(30, 24, 26, 0.12);
+}
+
+body.template-product,
+body.template-product #MainContent {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.abolii-pdp-shell {
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 28px 36px 84px;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-pdp-shell {
+    padding: 18px 16px 64px;
+  }
+}
+
+.abolii-pdp-layout {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 52px;
+  align-items: start;
+}
+
+@media screen and (max-width: 980px) {
+  .abolii-pdp-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* ==========================================================================
+   1. Product Image Gallery (5 Views + Thumbnails + Hover/Click Zoom)
+   ========================================================================== */
+.abolii-gallery-wrap {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media screen and (max-width: 680px) {
+  .abolii-gallery-wrap {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.abolii-thumb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media screen and (max-width: 680px) {
+  .abolii-thumb-col {
+    order: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .abolii-thumb-col::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.abolii-thumb-btn {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1.5px solid rgba(30, 24, 26, 0.16);
+  background: var(--pdp-ivory-soft);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, transform 0.18s ease;
+}
+
+@media screen and (max-width: 680px) {
+  .abolii-thumb-btn {
+    width: 68px;
+  }
+}
+
+.abolii-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.abolii-thumb-btn__tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(24, 14, 17, 0.72);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abolii-thumb-btn.is-active {
+  border-color: var(--pdp-burgundy);
+  box-shadow: 0 0 0 1px var(--pdp-burgundy);
+}
+
+.abolii-main-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--pdp-ivory-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: zoom-in;
+  border: 1px solid rgba(30, 24, 26, 0.08);
+}
+
+.abolii-main-stage.is-zoomed {
+  cursor: zoom-out;
+}
+
+.abolii-main-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transform-origin: center center;
+  transition: transform 0.22s ease-out;
+}
+
+.abolii-main-stage.is-zoomed img {
+  transform: scale(1.9);
+}
+
+.abolii-stage-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(252, 249, 245, 0.92);
+  color: var(--pdp-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(176, 141, 87, 0.4);
+  pointer-events: none;
+}
+
+.abolii-stage-zoom-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(34, 15, 20, 0.78);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.abolii-stage-zoom-btn:hover {
+  background: var(--pdp-burgundy);
+}
+
+/* ==========================================================================
+   2. Right Product Info Panel
+   ========================================================================== */
+.abolii-pdp-info {
+  position: sticky;
+  top: 92px;
+}
+
+@media screen and (max-width: 980px) {
+  .abolii-pdp-info {
+    position: static;
+  }
+}
+
+.abolii-pdp-craft-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pdp-burgundy);
+  margin: 0 0 8px;
+}
+
+.abolii-pdp-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--pdp-ink);
+  margin: 0 0 10px;
+}
+
+.abolii-pdp-rating-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  text-decoration: none;
+  color: var(--pdp-ink);
+  font-size: 12.5px;
+}
+
+.abolii-pdp-rating-row:hover {
+  color: var(--pdp-burgundy);
+}
+
+.abolii-stars {
+  color: #B98229;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+
+.abolii-pdp-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.abolii-pdp-price-current {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pdp-ink);
+}
+
+.abolii-pdp-price-original {
+  font-size: 15px;
+  color: var(--pdp-muted);
+  text-decoration: line-through;
+}
+
+.abolii-pdp-discount-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pdp-burgundy);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.abolii-pdp-tax-note {
+  font-size: 11.5px;
+  color: var(--pdp-muted);
+  margin: 0 0 14px;
+}
+
+.abolii-pdp-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--pdp-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.35);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pdp-ink);
+  margin-bottom: 18px;
+}
+
+.abolii-stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #236B44;
+  flex-shrink: 0;
+}
+
+.abolii-pdp-summary {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--pdp-muted);
+  margin: 0 0 22px;
+}
+
+/* Colour Swatches */
+.abolii-variant-block {
+  margin-bottom: 20px;
+}
+
+.abolii-variant-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pdp-ink);
+  margin: 0 0 10px;
+}
+
+.abolii-variant-label span {
+  color: var(--pdp-burgundy);
+}
+
+.abolii-pdp-swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.abolii-pdp-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 24, 26, 0.2);
+  background: #FFFFFF;
+  color: var(--pdp-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.abolii-pdp-swatch-btn__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.25);
+}
+
+.abolii-pdp-swatch-btn.is-active {
+  border-color: var(--pdp-burgundy);
+  background: var(--pdp-ivory);
+  font-weight: 700;
+}
+
+/* Quantity Selector & Shopping CTAs */
+.abolii-purchase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.abolii-qty-box {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(30, 24, 26, 0.28);
+  background: #FFFFFF;
+  height: 46px;
+  border-radius: 4px;
+}
+
+.abolii-qty-btn {
+  width: 38px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--pdp-ink);
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.abolii-qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.abolii-qty-val {
+  min-width: 34px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.abolii-pdp-wish-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 4px;
+  border: 1px solid rgba(30, 24, 26, 0.28);
+  background: #FFFFFF;
+  color: var(--pdp-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.abolii-pdp-wish-icon:hover,
+.abolii-pdp-wish-icon.is-active {
+  border-color: var(--pdp-burgundy);
+  color: var(--pdp-burgundy);
+  background: var(--pdp-ivory);
+}
+
+.abolii-pdp-wish-icon.is-active svg path {
+  fill: var(--pdp-burgundy);
+  stroke: var(--pdp-burgundy);
+}
+
+.abolii-pdp-add-btn {
+  flex: 1;
+  min-width: 190px;
+  height: 46px;
+  border: 1px solid var(--pdp-burgundy);
+  background: var(--pdp-burgundy);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.abolii-pdp-add-btn:hover {
+  background: var(--pdp-burgundy-deep);
+}
+
+.abolii-pdp-buy-btn {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--pdp-gold);
+  background: var(--pdp-ivory);
+  color: var(--pdp-burgundy-deep);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.abolii-pdp-buy-btn:hover {
+  background: var(--pdp-ink);
+  border-color: var(--pdp-ink);
+  color: #FFFFFF;
+}
+
+.abolii-qty-warning {
+  font-size: 11.5px;
+  color: var(--pdp-burgundy);
+  margin: -6px 0 12px;
+  min-height: 16px;
+}
+
+/* Product Specifications Grid */
+.abolii-specs-card {
+  background: var(--pdp-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.28);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.abolii-specs-row {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media screen and (max-width: 480px) {
+  .abolii-specs-row {
+    grid-template-columns: 112px 1fr;
+  }
+}
+
+.abolii-specs-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pdp-ink);
+}
+
+.abolii-specs-val {
+  color: var(--pdp-muted);
+}
+
+/* Delivery Pincode Checker */
+.abolii-pincode-box {
+  background: #FFFFFF;
+  border: 1px solid var(--pdp-border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.abolii-pincode-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pdp-ink);
+  margin: 0 0 10px;
+}
+
+.abolii-pincode-form {
+  display: flex;
+  gap: 8px;
+}
+
+.abolii-pincode-input {
+  flex: 1;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(30, 24, 26, 0.24);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--pdp-ink);
+}
+
+.abolii-pincode-btn {
+  padding: 0 18px;
+  height: 40px;
+  border: 1px solid var(--pdp-burgundy);
+  background: var(--pdp-burgundy);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.abolii-pincode-result {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pdp-muted);
+}
+
+.abolii-pincode-result.is-ok {
+  color: #1F5B39;
+  font-weight: 500;
+}
+
+.abolii-pincode-result.is-err {
+  color: var(--pdp-burgundy);
+}
+
+/* Expandable Accordions */
+.abolii-accordions {
+  border-top: 1px solid var(--pdp-border);
+}
+
+.abolii-acc-item {
+  border-bottom: 1px solid var(--pdp-border);
+}
+
+.abolii-acc-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pdp-ink);
+  cursor: pointer;
+}
+
+.abolii-acc-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.abolii-acc-icon {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--pdp-burgundy);
+  transition: transform 0.2s ease;
+}
+
+.abolii-acc-item[open] .abolii-acc-icon {
+  transform: rotate(45deg);
+}
+
+.abolii-acc-body {
+  padding: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--pdp-muted);
+}
+
+.abolii-acc-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* ==========================================================================
+   3. Customer Reviews Section
+   ========================================================================== */
+.abolii-reviews-section {
+  margin-top: 72px;
+  padding-top: 48px;
+  border-top: 1px solid var(--pdp-border);
+}
+
+.abolii-reviews-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.abolii-reviews-demo-note {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pdp-burgundy);
+  background: var(--pdp-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.35);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.abolii-reviews-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+@media screen and (max-width: 880px) {
+  .abolii-reviews-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.abolii-review-summary {
+  background: var(--pdp-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.28);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.abolii-review-avg-score {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pdp-ink);
+}
+
+.abolii-review-bars {
+  display: grid;
+  gap: 7px;
+  margin: 16px 0 20px;
+}
+
+.abolii-review-bar-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--pdp-muted);
+}
+
+.abolii-review-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(30, 24, 26, 0.1);
+  overflow: hidden;
+}
+
+.abolii-review-bar-fill {
+  height: 100%;
+  background: var(--pdp-gold);
+}
+
+.abolii-write-review-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 4px;
+  border: 1px solid var(--pdp-burgundy);
+  background: #FFFFFF;
+  color: var(--pdp-burgundy);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.abolii-write-review-btn:hover {
+  background: var(--pdp-burgundy);
+  color: #FFFFFF;
+}
+
+.abolii-review-form {
+  background: var(--pdp-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.35);
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 24px;
+  display: none;
+  gap: 12px;
+}
+
+.abolii-review-form.is-open {
+  display: grid;
+}
+
+.abolii-review-form input,
+.abolii-review-form select,
+.abolii-review-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(30, 24, 26, 0.22);
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: var(--pdp-ink);
+  font-size: 13px;
+}
+
+.abolii-review-list {
+  display: grid;
+  gap: 16px;
+}
+
+.abolii-review-card {
+  border: 1px solid var(--pdp-border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  background: #FFFFFF;
+}
+
+.abolii-review-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.abolii-review-card__author {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pdp-ink);
+}
+
+.abolii-review-card__date {
+  font-size: 11.5px;
+  color: var(--pdp-muted);
+}
+
+.abolii-review-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 6px;
+  color: var(--pdp-ink);
+}
+
+.abolii-review-card__body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pdp-muted);
+  margin: 0;
+}
+
+/* ==========================================================================
+   4. Related Products & Lightbox Zoom Dialog
+   ========================================================================== */
+.abolii-related-section {
+  margin-top: 72px;
+  padding-top: 48px;
+  border-top: 1px solid var(--pdp-border);
+}
+
+#abolii-zoom-dialog {
+  border: 0;
+  padding: 0;
+  max-width: 92vw;
+  max-height: 92vh;
+  background: transparent;
+  margin: auto;
+  overflow: visible;
+}
+
+#abolii-zoom-dialog::backdrop {
+  background: rgba(18, 8, 11, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.abolii-zoom-box {
+  position: relative;
+  background: var(--pdp-ivory);
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 760px;
+  max-height: 90vh;
+}
+
+.abolii-zoom-box img {
+  display: block;
+  width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+}
+
+.abolii-zoom-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.25);
+  background: #FFFFFF;
+  color: var(--pdp-ink);
+  font-size: 20px;
+  cursor: pointer;
+}

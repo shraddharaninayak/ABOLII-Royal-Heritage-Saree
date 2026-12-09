@@ -1,0 +1,1382 @@
+/* ==========================================================================
+   ABOLII | Royal Heritage Sarees — Dedicated Shop All Page Stylesheet
+   Layout, slide-over filter drawer, spotview, & card ergonomics inspired by
+   Nishorama Shop All, crafted strictly in ABOLII's Deep Burgundy, Warm Ivory,
+   Champagne Gold, and Charcoal typography system.
+   ========================================================================== */
+
+:root {
+  --sa-burgundy: #6B1D2F;
+  --sa-burgundy-deep: #4A1220;
+  --sa-noir: #220F14;
+  --sa-ivory: #FCF9F5;
+  --sa-ivory-soft: #F7F1EB;
+  --sa-beige: #E8DDCC;
+  --sa-gold: #B08D57;
+  --sa-gold-light: #E3C38D;
+  --sa-ink: #1E181A;
+  --sa-muted: #5A4F52;
+  --sa-border: rgba(30, 24, 26, 0.12);
+  --sa-white: #FFFFFF;
+}
+
+body.template-shop-all {
+  background-color: var(--sa-white);
+  color: var(--sa-ink);
+  overflow-x: clip;
+}
+
+.abolii-sa-wrap {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding-inline: 28px;
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-sa-wrap {
+    padding-inline: 14px;
+  }
+}
+
+/* ==========================================================================
+   Mobile Hero Header Banner (< 768px) — Nishorama Mobile Pattern
+   ========================================================================== */
+.abolii-sa-mobile-banner {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 168px;
+  overflow: hidden;
+  background-color: var(--sa-burgundy-deep);
+}
+
+.abolii-sa-mobile-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.abolii-sa-mobile-banner__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(34, 15, 20, 0.48), rgba(34, 15, 20, 0.72));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px 20px;
+  color: var(--sa-white);
+}
+
+.abolii-sa-mobile-banner__kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sa-gold-light);
+  margin: 0 0 6px;
+}
+
+.abolii-sa-mobile-banner__title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+  color: var(--sa-white);
+  line-height: 1.05;
+}
+
+.abolii-sa-mobile-banner__sub {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(252, 249, 245, 0.9);
+  margin: 0;
+  max-width: 310px;
+}
+
+/* ==========================================================================
+   Desktop Collection Header Row (Heading Left + Count / Spotview / Sort / Filter Right)
+   ========================================================================== */
+.abolii-sa-header {
+  padding-top: 30px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+}
+
+.abolii-sa-header__left {
+  max-width: 640px;
+}
+
+.abolii-sa-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sa-burgundy);
+  margin: 0 0 6px;
+}
+
+.abolii-sa-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sa-ink);
+  margin: 0 0 6px;
+  line-height: 1.05;
+}
+
+.abolii-sa-subtitle {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sa-muted);
+  margin: 0;
+}
+
+.abolii-sa-header__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.abolii-sa-count {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sa-muted);
+  white-space: nowrap;
+}
+
+.abolii-sa-spotview-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-ivory);
+  color: var(--sa-ink);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.abolii-sa-spotview-btn:hover,
+.abolii-sa-spotview-btn[aria-pressed="true"] {
+  border-color: var(--sa-burgundy);
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-sa-sort-select {
+  -webkit-appearance: menulist !important;
+  appearance: auto !important;
+  background-color: var(--sa-ivory);
+  border: 1px solid rgba(30, 24, 26, 0.22);
+  border-radius: 999px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sa-ink);
+  cursor: pointer;
+}
+
+.abolii-sa-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-burgundy);
+  background-color: var(--sa-burgundy);
+  color: var(--sa-white);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.abolii-sa-filter-trigger:hover {
+  background-color: var(--sa-burgundy-deep);
+  border-color: var(--sa-burgundy-deep);
+}
+
+.abolii-sa-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sa-gold-light);
+  color: var(--sa-noir);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.abolii-sa-filter-badge:empty {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-sa-mobile-banner {
+    display: block;
+  }
+  .abolii-sa-header {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+  .abolii-sa-header__left {
+    display: none;
+  }
+  .abolii-sa-header__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .abolii-sa-filter-trigger {
+    display: none;
+  }
+  .abolii-sa-spotview-btn span {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Sticky Horizontal Category Navigation (Desktop Pills + Mobile Image Cards)
+   ========================================================================== */
+.abolii-sa-cats-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(30, 24, 26, 0.06);
+  border-bottom: 1px solid rgba(30, 24, 26, 0.08);
+  padding-block: 12px;
+}
+
+.abolii-sa-cat-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
+}
+
+.abolii-sa-cat-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.abolii-sa-cat-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 24, 26, 0.16);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.abolii-sa-cat-pill:hover {
+  border-color: var(--sa-burgundy);
+  color: var(--sa-burgundy);
+}
+
+.abolii-sa-cat-pill.is-active {
+  background-color: var(--sa-burgundy);
+  border-color: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-sa-cat-pill__thumb {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-sa-cats-sticky {
+    padding-block: 10px;
+  }
+  .abolii-sa-cat-strip {
+    gap: 10px;
+  }
+  .abolii-sa-cat-pill {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    width: 86px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    font-size: 10px;
+  }
+  .abolii-sa-cat-pill__thumb {
+    display: block;
+    width: 78px;
+    height: 98px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--sa-ivory-soft);
+    transition: border-color 0.2s ease;
+  }
+  .abolii-sa-cat-pill__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+  .abolii-sa-cat-pill.is-active {
+    background: transparent;
+    border-color: transparent;
+    color: var(--sa-burgundy);
+    font-weight: 700;
+  }
+  .abolii-sa-cat-pill.is-active .abolii-sa-cat-pill__thumb {
+    border-color: var(--sa-burgundy);
+  }
+}
+
+/* ==========================================================================
+   Active Filter Chips Strip
+   ========================================================================== */
+.abolii-sa-active-bar {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.abolii-sa-active-bar.has-filters {
+  display: flex;
+}
+
+.abolii-sa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--sa-ivory-soft);
+  border: 1px solid rgba(107, 29, 47, 0.24);
+  color: var(--sa-ink);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abolii-sa-chip span[aria-hidden] {
+  color: var(--sa-burgundy);
+  font-weight: 700;
+}
+
+.abolii-sa-clear-link {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-burgundy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Product Grid (4-Col Desktop / 8-Col Spotview / 2-Col Mobile)
+   ========================================================================== */
+.abolii-sa-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 32px;
+  padding-top: 22px;
+  padding-bottom: 44px;
+}
+
+.abolii-sa-grid.is-spotview {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 14px;
+}
+
+@media screen and (max-width: 1100px) {
+  .abolii-sa-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 26px;
+  }
+  .abolii-sa-grid.is-spotview {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-sa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 22px;
+    padding-top: 16px;
+  }
+  .abolii-sa-grid.is-spotview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+    row-gap: 10px;
+  }
+}
+
+/* ==========================================================================
+   Product Card (Nishorama Ratio + Carousel + ABOLII Spec Controls)
+   ========================================================================== */
+.abolii-sa-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.abolii-sa-card__media {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--sa-ivory-soft);
+}
+
+.abolii-sa-card__img-link {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.abolii-sa-card__img-link img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.abolii-sa-card:hover .abolii-sa-card__img-link img {
+  transform: scale(1.03);
+}
+
+.abolii-sa-card__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(252, 249, 245, 0.94);
+  color: var(--sa-burgundy);
+  border: 1px solid rgba(107, 29, 47, 0.18);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.abolii-sa-card__badge.is-sale {
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+  border-color: var(--sa-burgundy);
+}
+
+.abolii-sa-card__wish {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 12;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(30, 24, 26, 0.14);
+  color: var(--sa-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.abolii-sa-card__wish:hover,
+.abolii-sa-card__wish.is-active {
+  color: var(--sa-burgundy);
+  background: var(--sa-white);
+  transform: scale(1.06);
+}
+
+.abolii-sa-card__wish.is-active svg path {
+  fill: var(--sa-burgundy);
+  stroke: var(--sa-burgundy);
+}
+
+/* Hover Carousel Nav Arrows & Slide Dots (Nishorama Card Pattern) */
+.abolii-sa-slide-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 11;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--sa-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.abolii-sa-slide-btn--prev { left: 8px; }
+.abolii-sa-slide-btn--next { right: 8px; }
+
+.abolii-sa-card__media:hover .abolii-sa-slide-btn,
+.abolii-sa-card__media:focus-within .abolii-sa-slide-btn {
+  opacity: 1;
+}
+
+.abolii-sa-slide-btn:hover {
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-sa-slide-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(24, 14, 17, 0.36);
+  pointer-events: none;
+}
+
+.abolii-sa-slide-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.abolii-sa-slide-dot.is-current {
+  background: var(--sa-white);
+}
+
+.abolii-sa-quickview-hover {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 11;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(34, 15, 20, 0.78);
+  color: var(--sa-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease;
+}
+
+.abolii-sa-card__media:hover .abolii-sa-quickview-hover,
+.abolii-sa-card__media:focus-within .abolii-sa-quickview-hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.abolii-sa-quickview-hover:hover {
+  background: var(--sa-burgundy);
+}
+
+/* Below Card Content */
+.abolii-sa-card__body {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.abolii-sa-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.abolii-sa-card__swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abolii-sa-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.26);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.abolii-sa-swatch.is-active,
+.abolii-sa-swatch:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px var(--sa-burgundy);
+}
+
+.abolii-sa-card__weave {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abolii-sa-card__main-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.abolii-sa-card__title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.abolii-sa-card__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sa-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.abolii-sa-card__title:hover {
+  color: var(--sa-burgundy);
+}
+
+.abolii-sa-card__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.abolii-sa-card__price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sa-ink);
+}
+
+.abolii-sa-card__compare {
+  font-size: 11.5px;
+  color: var(--sa-muted);
+  text-decoration: line-through;
+}
+
+.abolii-sa-card__off {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sa-burgundy);
+}
+
+.abolii-sa-add-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-burgundy);
+  background: transparent;
+  color: var(--sa-burgundy);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.abolii-sa-add-pill:hover {
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-sa-card__mobile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.abolii-sa-qv-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sa-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.abolii-sa-qv-link:hover {
+  color: var(--sa-burgundy);
+}
+
+/* Spotview 8-Column Lookbook Mode hides details & quick actions */
+.abolii-sa-grid.is-spotview .abolii-sa-card__body,
+.abolii-sa-grid.is-spotview .abolii-sa-card__badge,
+.abolii-sa-grid.is-spotview .abolii-sa-card__wish,
+.abolii-sa-grid.is-spotview .abolii-sa-slide-btn,
+.abolii-sa-grid.is-spotview .abolii-sa-slide-dots,
+.abolii-sa-grid.is-spotview .abolii-sa-quickview-hover {
+  display: none !important;
+}
+
+@media screen and (max-width: 640px) {
+  .abolii-sa-card__title {
+    font-size: 12px;
+  }
+  .abolii-sa-card__price {
+    font-size: 12px;
+  }
+  .abolii-sa-card__main-row {
+    flex-direction: column;
+    gap: 7px;
+  }
+  .abolii-sa-add-pill {
+    width: 100%;
+    text-align: center;
+    padding: 6px 10px;
+  }
+}
+
+/* ==========================================================================
+   Empty Filter State & Load More Pagination
+   ========================================================================== */
+.abolii-sa-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 56px 20px;
+  background: var(--sa-ivory);
+  border: 1px solid rgba(176, 141, 87, 0.25);
+  border-radius: 12px;
+}
+
+.abolii-sa-empty h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  color: var(--sa-ink);
+}
+
+.abolii-sa-empty p {
+  font-size: 13.5px;
+  color: var(--sa-muted);
+  margin: 0 0 18px;
+}
+
+.abolii-sa-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 64px;
+}
+
+.abolii-sa-progress-text {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-muted);
+}
+
+.abolii-sa-progress-bar {
+  width: 240px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(30, 24, 26, 0.12);
+  overflow: hidden;
+}
+
+.abolii-sa-progress-fill {
+  height: 100%;
+  background: var(--sa-burgundy);
+  transition: width 0.35s ease;
+}
+
+.abolii-sa-loadmore-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  height: 44px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-burgundy);
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.abolii-sa-loadmore-btn:hover {
+  background: var(--sa-burgundy-deep);
+}
+
+.abolii-sa-loadmore-btn[hidden] {
+  display: none;
+}
+
+.abolii-sa-page-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abolii-sa-page-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abolii-sa-page-btn.is-active {
+  background: var(--sa-burgundy);
+  border-color: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+/* ==========================================================================
+   Slide-Over Right Filter Drawer (Nishorama Multi-Facet Drawer)
+   ========================================================================== */
+.abolii-sa-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(24, 14, 17, 0.48);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.abolii-sa-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.abolii-sa-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 81;
+  width: 420px;
+  max-width: 92vw;
+  background: var(--sa-ivory);
+  color: var(--sa-ink);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.abolii-sa-drawer.is-open {
+  transform: translateX(0);
+}
+
+.abolii-sa-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(30, 24, 26, 0.1);
+  background: var(--sa-white);
+}
+
+.abolii-sa-drawer__head-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.abolii-sa-drawer__head-title h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.abolii-sa-drawer__head-title span {
+  font-size: 11.5px;
+  color: var(--sa-muted);
+}
+
+.abolii-sa-drawer__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.18);
+  background: transparent;
+  color: var(--sa-ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.abolii-sa-drawer__close:hover {
+  background: var(--sa-burgundy);
+  border-color: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-sa-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 22px 24px;
+}
+
+.abolii-facet-group {
+  border-bottom: 1px solid rgba(30, 24, 26, 0.1);
+  padding-block: 14px;
+}
+
+.abolii-facet-group__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sa-ink);
+  cursor: pointer;
+}
+
+.abolii-facet-group__panel {
+  margin-top: 12px;
+}
+
+.abolii-facet-group.is-collapsed .abolii-facet-group__panel {
+  display: none;
+}
+
+.abolii-facet-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.abolii-facet-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 24, 26, 0.2);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.abolii-facet-pill.is-selected {
+  background: var(--sa-burgundy);
+  border-color: var(--sa-burgundy);
+  color: var(--sa-white);
+}
+
+.abolii-price-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.abolii-price-inputs input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(30, 24, 26, 0.22);
+  border-radius: 6px;
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 12.5px;
+}
+
+/* 3-Column Visual Colour Swatch Cards (Nishorama Pattern) */
+.abolii-color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.abolii-color-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(30, 24, 26, 0.16);
+  background: var(--sa-white);
+  cursor: pointer;
+  text-align: left;
+  font-size: 11px;
+  color: var(--sa-ink);
+}
+
+.abolii-color-card.is-selected {
+  border-color: var(--sa-burgundy);
+  box-shadow: inset 0 0 0 1px var(--sa-burgundy);
+  font-weight: 700;
+}
+
+.abolii-color-card__bar {
+  width: 100%;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(30, 24, 26, 0.12);
+}
+
+.abolii-sa-drawer__foot {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid rgba(30, 24, 26, 0.12);
+  background: var(--sa-white);
+}
+
+.abolii-sa-drawer__clear {
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 24, 26, 0.35);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.abolii-sa-drawer__apply {
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-burgundy);
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Mobile Sticky Bottom Filter Bar (Nishorama Mobile Signature)
+   ========================================================================== */
+.abolii-sa-mobile-dock {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  .abolii-sa-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    padding: 0 18px;
+    background: var(--sa-burgundy);
+    color: var(--sa-white);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+  }
+  .abolii-sa-mobile-dock__count {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(252, 249, 245, 0.9);
+  }
+  .abolii-sa-mobile-dock__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    padding: 6px 0;
+    color: var(--sa-white);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  body.template-shop-all .theme-footer-group {
+    padding-bottom: 46px;
+  }
+}
+
+/* ==========================================================================
+   Shop All Quick View Dialog
+   ========================================================================== */
+#abolii-sa-quickview {
+  border: 0;
+  padding: 0;
+  width: min(860px, 94vw);
+  max-height: 90vh;
+  background: var(--sa-ivory);
+  color: var(--sa-ink);
+  border-radius: 14px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  margin: auto;
+}
+
+#abolii-sa-quickview::backdrop {
+  background: rgba(24, 14, 17, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.abolii-sa-qv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@media screen and (max-width: 720px) {
+  .abolii-sa-qv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.abolii-sa-qv-media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: var(--sa-ivory-soft);
+}
+
+.abolii-sa-qv-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.abolii-sa-qv-body {
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+.abolii-sa-qv-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 24, 26, 0.2);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.abolii-sa-qv-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sa-burgundy);
+  margin: 0;
+}
+
+.abolii-sa-qv-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.abolii-sa-qv-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.abolii-sa-qv-specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--sa-border);
+  border-bottom: 1px solid var(--sa-border);
+}
+
+.abolii-sa-qv-specs dt {
+  font-weight: 700;
+  color: var(--sa-muted);
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+
+.abolii-sa-qv-specs dd {
+  margin: 0;
+  color: var(--sa-ink);
+}
+
+.abolii-sa-qv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.abolii-sa-qv-add {
+  flex: 1;
+  min-width: 170px;
+  height: 42px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--sa-burgundy);
+  color: var(--sa-white);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.abolii-sa-qv-wish {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 24, 26, 0.25);
+  background: var(--sa-white);
+  color: var(--sa-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abolii-sa-qv-detail {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sa-burgundy);
+  text-decoration: underline;
+}
