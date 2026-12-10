@@ -145,26 +145,41 @@
     }, 2600);
   }
 
+  function dedupeWishlist(list) {
+    if (!Array.isArray(list)) return [];
+    var seen = {};
+    var clean = [];
+    list.forEach(function (it) {
+      if (!it) return;
+      var id = typeof it === 'string' ? it : String(it.id || '');
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      clean.push(it);
+    });
+    return clean;
+  }
+
   function getWishlist() {
     try {
       var raw = localStorage.getItem('abolii_wishlist') || localStorage.getItem('iwish_items');
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return dedupeWishlist(parsed);
     } catch (e) {
       return [];
     }
   }
 
   function saveWishlist(list) {
+    var clean = dedupeWishlist(list);
     try {
-      var s = JSON.stringify(list);
+      var s = JSON.stringify(clean);
       localStorage.setItem('abolii_wishlist', s);
       localStorage.setItem('iwish_items', s);
     } catch (e) {}
     document.querySelectorAll('.iwish-counter, [data-iwish-counter]').forEach(function (el) {
-      el.textContent = String(list.length);
+      el.textContent = String(clean.length);
       if (el.hasAttribute('data-iwish-counter')) {
-        el.setAttribute('data-iwish-counter', String(list.length));
+        el.setAttribute('data-iwish-counter', String(clean.length));
       }
     });
   }
@@ -189,6 +204,8 @@
     document.querySelectorAll('.cart-bubble__text-count').forEach(function (el) {
       el.textContent = String(qty);
     });
+    var srStatus = document.querySelector('#cart-bubble-text .visually-hidden');
+    if (srStatus) srStatus.textContent = 'Total items in shopping bag: ' + qty;
   }
 
   function addItemToCart(item) {
@@ -304,6 +321,10 @@
 
     saveCart(getCart());
     saveWishlist(getWishlist());
+    window.addEventListener('pageshow', function () {
+      saveCart(getCart());
+      saveWishlist(getWishlist());
+    });
 
     /* Populate SEO & Page Heading */
     document.title = product.name + ' | ABOLII — Royal Heritage Sarees';
@@ -512,6 +533,7 @@
         title: product.name,
         price: product.price,
         priceNum: product.priceNum,
+        compareAtNum: compareNum || 0,
         colour: selectedColour,
         image: activeImage,
         url: './nn-07-clarks-originals-wallabee-800-brown.html?item=' + encodeURIComponent(product.id),
@@ -583,10 +605,12 @@
       });
     }
 
-    /* Customer Reviews Section */
+    /* Customer Reviews Section (Local + Live Approved DB Reviews) */
+    var dbReviews = null;
     function renderReviews() {
       var userReviews = getStoredReviews(product.id);
-      var allReviews = userReviews.concat(DEFAULT_DEMO_REVIEWS);
+      var baseReviews = Array.isArray(dbReviews) && dbReviews.length ? dbReviews : DEFAULT_DEMO_REVIEWS;
+      var allReviews = userReviews.concat(baseReviews);
       var total = allReviews.length;
       var sum = allReviews.reduce(function (acc, r) { return acc + Number(r.rating || 5); }, 0);
       var avg = total ? (sum / total).toFixed(1) : '4.8';
@@ -595,7 +619,7 @@
       if (topRatingEl) {
         topRatingEl.innerHTML =
           '<span class="abolii-stars" aria-hidden="true">' + renderStars(avg) + '</span>' +
-          '<span><strong>' + esc(avg) + '</strong> · ' + total + ' Sample Reviews</span>';
+          '<span><strong>' + esc(avg) + '</strong> · ' + total + ' Patron Reviews</span>';
       }
 
       var avgScoreEl = document.getElementById('abolii-review-avg');
@@ -603,7 +627,7 @@
       var avgCountEl = document.getElementById('abolii-review-avg-count');
       if (avgScoreEl) avgScoreEl.textContent = avg;
       if (avgStarsEl) avgStarsEl.textContent = renderStars(avg);
-      if (avgCountEl) avgCountEl.textContent = 'Based on ' + total + ' demonstration & patron reviews';
+      if (avgCountEl) avgCountEl.textContent = 'Based on ' + total + ' patron & demonstration reviews';
 
       var barsEl = document.getElementById('abolii-review-bars');
       if (barsEl) {
@@ -631,7 +655,7 @@
             '<article class="abolii-review-card">' +
               '<div class="abolii-review-card__top">' +
                 '<span class="abolii-review-card__author">' + esc(r.author) + (r.city ? ' · ' + esc(r.city) : '') + '</span>' +
-                '<span class="abolii-review-card__date">' + esc(r.date) + '</span>' +
+                '<span class="abolii-review-card__date">' + esc(r.date || (r.created_at ? String(r.created_at).slice(0, 10) : 'Verified')) + '</span>' +
               '</div>' +
               '<div class="abolii-stars" aria-label="' + esc(r.rating) + ' out of 5 stars">' + renderStars(r.rating) + '</div>' +
               '<h3 class="abolii-review-card__title">' + esc(r.title) + '</h3>' +
@@ -642,6 +666,49 @@
       }
     }
     renderReviews();
+
+    fetch('/api/storefront/bootstrap', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        if (Array.isArray(data.products)) {
+          var liveP = data.products.find(function (p) { return p.id === product.id || p.slug === product.slug; });
+          if (liveP) {
+            product = Object.assign({}, product, liveP);
+            maxStock = Math.max(0, Number(liveP.stock != null ? liveP.stock : maxStock));
+            var tEl = document.getElementById('abolii-pdp-title');
+            if (tEl) tEl.textContent = product.name;
+            var dEl = document.getElementById('abolii-pdp-desc');
+            if (dEl) dEl.textContent = product.description;
+            var sEl = document.getElementById('abolii-pdp-stock');
+            if (sEl) sEl.textContent = (maxStock > 0 ? 'In Stock (' + maxStock + ' pieces available in Atelier)' : 'Currently Out of Stock');
+            if (priceRowEl) {
+              var h = '<span class="abolii-pdp-price-current">' + esc(product.price) + '</span>';
+              if (product.compareAtPrice && product.compareAtNum > product.priceNum) {
+                var pc = Math.round(((product.compareAtNum - product.priceNum) / product.compareAtNum) * 100);
+                h += '<span class="abolii-pdp-price-original">' + esc(product.compareAtPrice) + '</span>';
+                h += '<span class="abolii-pdp-discount-pill">Save ' + pc + '%</span>';
+              }
+              priceRowEl.innerHTML = h;
+            }
+            if (selectedQty > maxStock && maxStock > 0) selectedQty = maxStock;
+            syncQtyUi(maxStock === 0 ? 'Out of stock' : '');
+            if (addBtn) addBtn.disabled = maxStock === 0;
+            if (buyBtn) buyBtn.disabled = maxStock === 0;
+            renderSpecs();
+          }
+        }
+        if (Array.isArray(data.reviews)) {
+          var matchedRevs = data.reviews.filter(function (rv) {
+            return rv.product_id === 'all' || rv.product_id === product.id;
+          });
+          if (matchedRevs.length) {
+            dbReviews = matchedRevs;
+            renderReviews();
+          }
+        }
+      })
+      .catch(function () {});
 
     var toggleFormBtn = document.getElementById('abolii-toggle-review-form');
     var revForm = document.getElementById('abolii-review-form');
@@ -656,17 +723,27 @@
         var title = document.getElementById('abolii-rev-title').value.trim();
         var body = document.getElementById('abolii-rev-body').value.trim();
         if (!name || !title || !body) return;
-        saveStoredReview(product.id, {
-          author: name,
-          city: 'Verified Browser Session',
-          rating: rating,
-          date: 'Just Now',
-          title: title,
-          body: body
-        });
+        fetch('/api/reviews', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productId: product.id, author: name, city: 'Patron', rating: rating, title: title, body: body })
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (res) {
+            if (res && res.review && Array.isArray(dbReviews)) {
+              dbReviews.unshift(res.review);
+            } else {
+              saveStoredReview(product.id, { author: name, city: 'Verified Patron', rating: rating, date: 'Just Now', title: title, body: body });
+            }
+            renderReviews();
+          })
+          .catch(function () {
+            saveStoredReview(product.id, { author: name, city: 'Verified Patron', rating: rating, date: 'Just Now', title: title, body: body });
+            renderReviews();
+          });
         revForm.reset();
         revForm.classList.remove('is-open');
-        renderReviews();
         showToast('Thank you for sharing your saree review');
       });
     }

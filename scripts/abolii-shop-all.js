@@ -784,26 +784,41 @@
     }, 2600);
   }
 
+  function dedupeWishlist(list) {
+    if (!Array.isArray(list)) return [];
+    var seen = {};
+    var clean = [];
+    list.forEach(function (it) {
+      if (!it) return;
+      var id = typeof it === 'string' ? it : String(it.id || '');
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      clean.push(it);
+    });
+    return clean;
+  }
+
   function getWishlist() {
     try {
       var raw = localStorage.getItem('abolii_wishlist') || localStorage.getItem('iwish_items');
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return dedupeWishlist(parsed);
     } catch (e) {
       return [];
     }
   }
 
   function saveWishlist(list) {
+    var clean = dedupeWishlist(list);
     try {
-      var s = JSON.stringify(list);
+      var s = JSON.stringify(clean);
       localStorage.setItem('abolii_wishlist', s);
       localStorage.setItem('iwish_items', s);
     } catch (e) {}
     document.querySelectorAll('.iwish-counter, [data-iwish-counter]').forEach(function (el) {
-      el.textContent = String(list.length);
+      el.textContent = String(clean.length);
       if (el.hasAttribute('data-iwish-counter')) {
-        el.setAttribute('data-iwish-counter', String(list.length));
+        el.setAttribute('data-iwish-counter', String(clean.length));
       }
     });
   }
@@ -828,6 +843,8 @@
     document.querySelectorAll('.cart-bubble__text-count').forEach(function (el) {
       el.textContent = String(qty);
     });
+    var srStatus = document.querySelector('#cart-bubble-text .visually-hidden');
+    if (srStatus) srStatus.textContent = 'Total items in shopping bag: ' + qty;
   }
 
   function esc(str) {
@@ -1236,12 +1253,14 @@
     var existing = cart.find(function (c) { return c.id === p.id && c.colour === activeColour; });
     if (existing) {
       existing.qty = Number(existing.qty || 1) + 1;
+      if (p.compareAtNum && !existing.compareAtNum) existing.compareAtNum = p.compareAtNum;
     } else {
       cart.push({
         id: p.id,
         title: p.name,
         price: p.price,
         priceNum: p.priceNum,
+        compareAtNum: p.compareAtNum || 0,
         colour: activeColour,
         image: imgSrc,
         url: url,
@@ -1284,10 +1303,86 @@
 
     saveCart(getCart());
     saveWishlist(getWishlist());
+    window.addEventListener('pageshow', function () {
+      saveCart(getCart());
+      saveWishlist(getWishlist());
+      renderGrid();
+    });
+    window.addEventListener('storage', function () {
+      saveCart(getCart());
+      saveWishlist(getWishlist());
+      renderGrid();
+    });
     renderCategories();
     renderFacetDrawer();
     renderActiveChips();
     renderGrid();
+
+    fetch('/api/storefront/bootstrap', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.products)) return;
+        var byId = {};
+        data.products.forEach(function (dp) { byId[dp.id] = dp; });
+        var merged = [];
+        var seen = {};
+        SHOP_ALL_PRODUCTS.forEach(function (sp) {
+          var live = byId[sp.id] || byId[sp.pdpId];
+          if (byId[sp.id]) {
+            merged.push(Object.assign({}, sp, {
+              name: live.name,
+              price: live.price,
+              priceNum: live.priceNum,
+              compareAtPrice: live.compareAtPrice || '',
+              compareAtNum: live.compareAtNum || 0,
+              availability: live.stock > 0 ? 'In Stock (' + live.stock + ')' : 'Out of Stock',
+              stock: live.stock,
+              fabric: live.fabric || sp.fabric,
+              weave: live.weave || sp.weave,
+              description: live.description || sp.description
+            }));
+            seen[sp.id] = true;
+          }
+        });
+        data.products.forEach(function (dp) {
+          if (!seen[dp.id] && !SHOP_ALL_PRODUCTS.some(function (x) { return x.id === dp.id; })) {
+            merged.unshift({
+              id: dp.id,
+              pdpId: dp.id,
+              name: dp.name,
+              price: dp.price,
+              priceNum: dp.priceNum,
+              compareAtPrice: dp.compareAtPrice || '',
+              compareAtNum: dp.compareAtNum || 0,
+              badge: dp.badge || (dp.isNew ? 'New In' : ''),
+              badgeType: dp.compareAtNum > dp.priceNum ? 'sale' : 'default',
+              category: dp.category || 'silk-sarees',
+              categories: dp.categories && dp.categories.length ? dp.categories : [dp.category || 'silk-sarees'],
+              isNew: !!dp.isNew,
+              bestseller: !!dp.bestseller,
+              availability: dp.stock > 0 ? 'In Stock' : 'Out of Stock',
+              stock: dp.stock,
+              fabric: dp.fabric || 'Pure Mulberry Silk',
+              weave: dp.weave || 'Handloom Heritage',
+              occasion: dp.occasion || 'Wedding & Festive',
+              region: dp.region || 'Varanasi (UP)',
+              colour: dp.colour || 'Royal Maroon',
+              colourFamily: dp.colour || 'Royal Maroon',
+              length: dp.length || '5.5m Saree + 0.9m Blouse',
+              description: dp.description || '',
+              images: (dp.images && dp.images.length ? dp.images : ['images/abolii-col-banarasi.jpg']).map(function (im) { return im.indexOf('http') === 0 || im.indexOf('../') === 0 ? im : '../' + im.replace(/^\//, ''); }),
+              swatches: (dp.swatches || []).map(function (sw) { return Object.assign({}, sw, { image: sw.image && sw.image.indexOf('../') !== 0 && sw.image.indexOf('http') !== 0 ? '../' + sw.image.replace(/^\//, '') : sw.image }); })
+            });
+          }
+        });
+        if (merged.length) {
+          SHOP_ALL_PRODUCTS.length = 0;
+          Array.prototype.push.apply(SHOP_ALL_PRODUCTS, merged);
+          renderCategories();
+          renderGrid();
+        }
+      })
+      .catch(function () {});
 
     var sortEl = document.getElementById('abolii-sa-sort');
     if (sortEl) {
