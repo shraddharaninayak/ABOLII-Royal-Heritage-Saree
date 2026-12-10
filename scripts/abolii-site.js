@@ -541,12 +541,43 @@
     }
   }
 
+  function readCookieValue(name) {
+    try {
+      var parts = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < parts.length; i++) {
+        var idx = parts[i].indexOf('=');
+        if (idx === -1) continue;
+        var k = parts[i].slice(0, idx).trim();
+        if (k === name) return decodeURIComponent(parts[i].slice(idx + 1).trim());
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function ensureCsrfToken() {
+    var tok = readCookieValue('abolii_csrf') || (STOREFRONT_CACHE && STOREFRONT_CACHE.csrfToken) || '';
+    if (tok) return tok;
+    try {
+      var r = await fetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
+      var d = await r.json().catch(function () { return {}; });
+      return readCookieValue('abolii_csrf') || d.csrfToken || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   async function apiFetch(path, opts) {
+    var baseOpts = opts || {};
+    var method = String(baseOpts.method || 'GET').toUpperCase();
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, baseOpts.headers || {});
+    if (method !== 'GET' && method !== 'HEAD') {
+      var csrfTok = await ensureCsrfToken();
+      if (csrfTok) headers['X-CSRF-Token'] = csrfTok;
+    }
     var reqOpts = Object.assign({
-      method: 'GET',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }
-    }, opts || {});
+      method: method,
+      credentials: 'same-origin'
+    }, baseOpts, { headers: headers });
     var res = await fetch(path, reqOpts);
     var text = await res.text();
     var data = {};
@@ -650,7 +681,7 @@
     ];
 
     var PAYMENT_METHODS = [
-      { id: 'UPI', label: 'UPI (GPay / PhonePe / BHIM)', sub: 'Instant payment via Razorpay Test Mode' },
+      { id: 'UPI', label: 'UPI (GPay / PhonePe / BHIM)', sub: 'Instant payment via Razorpay' },
       { id: 'CARD', label: 'Credit / Debit Cards', sub: 'Visa, Mastercard, RuPay & Amex' },
       { id: 'NETBANKING', label: 'Net Banking', sub: 'All major Indian banks supported' },
       { id: 'COD', label: 'Cash on Delivery (COD)', sub: 'Available for orders up to ₹50,000' }
@@ -905,102 +936,107 @@
         '</div>';
     }
 
-    function openTestGatewayModal(checkoutRes) {
-      var existing = document.getElementById('abolii-rzp-modal');
-      if (existing) existing.remove();
+    function loadRazorpaySdk() {
+      return new Promise(function (resolve, reject) {
+        if (window.Razorpay) return resolve(window.Razorpay);
+        var s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.async = true;
+        s.onload = function () {
+          if (window.Razorpay) resolve(window.Razorpay);
+          else reject(new Error('Razorpay Checkout SDK unavailable.'));
+        };
+        s.onerror = function () { reject(new Error('Failed to load Razorpay Checkout SDK.')); };
+        document.head.appendChild(s);
+      });
+    }
 
-      var methodHint = checkoutRes.paymentMethod === 'UPI'
-        ? '<label class="abolii-co-label">Test UPI VPA<input type="text" class="abolii-input" id="abolii-rzp-vpa" value="patron@okaxis" readonly></label>'
-        : (checkoutRes.paymentMethod === 'CARD'
-          ? '<label class="abolii-co-label">Test Card (Sandbox)<input type="text" class="abolii-input" value="4111 •••• •••• 1111 · Exp 12/28" readonly></label>'
-          : '<label class="abolii-co-label">Test Net Banking Bank<input type="text" class="abolii-input" value="HDFC Bank (Test Sandbox)" readonly></label>');
-
-      var backdrop = document.createElement('div');
-      backdrop.id = 'abolii-rzp-modal';
-      backdrop.className = 'abolii-rzp-backdrop';
-      backdrop.innerHTML =
-        '<div class="abolii-rzp-dialog" role="dialog" aria-modal="true" aria-label="Razorpay Test Payment Gateway">' +
-          '<div class="abolii-rzp-head">' +
-            '<div>' +
-              '<div style="font-size:10px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.85;">Razorpay Test Mode &middot; ' + escHtml(checkoutRes.razorpayKeyId) + '</div>' +
-              '<div style="font-size:15px; font-weight:700; margin-top:2px;">ABOLII | Royal Heritage Sarees</div>' +
-            '</div>' +
-            '<div style="font-size:16px; font-weight:700;">' + escHtml(formatINR(checkoutRes.finalTotal)) + '</div>' +
-          '</div>' +
-          '<div class="abolii-rzp-body">' +
-            '<p style="font-size:12px; color:#5A4F52; margin:0 0 12px;">Order <strong>' + escHtml(checkoutRes.orderNo) + '</strong> &middot; Gateway Order <code>' + escHtml(checkoutRes.razorpayOrderId) + '</code></p>' +
-            '<p style="font-size:12.5px; margin:0 0 14px;">Selected Method: <strong>' + escHtml(checkoutRes.paymentMethod) + '</strong>. Payment status stays <em>PAYMENT_PENDING</em> until backend HMAC signature verification completes.</p>' +
-            methodHint +
-            '<div id="abolii-rzp-status" style="font-size:12px; color:#6B1D2F; min-height:18px; margin:6px 0 12px;"></div>' +
-            '<button type="button" id="abolii-rzp-pay-success" class="abolii-btn-primary">Verify &amp; Complete Test Payment</button>' +
-            '<button type="button" id="abolii-rzp-pay-fail" class="abolii-btn-outline">Simulate Payment Failure / Cancel</button>' +
-          '</div>' +
-        '</div>';
-      document.body.appendChild(backdrop);
-
-      var btnSuccess = document.getElementById('abolii-rzp-pay-success');
-      var btnFail = document.getElementById('abolii-rzp-pay-fail');
-      var statusEl = document.getElementById('abolii-rzp-status');
-
-      btnSuccess.addEventListener('click', async function () {
-        btnSuccess.disabled = true;
-        btnFail.disabled = true;
-        statusEl.textContent = 'Authorizing signature & verifying payment on backend...';
-        try {
-          var signed = await apiFetch('/api/checkout/test-gateway-sign', {
-            method: 'POST',
-            body: JSON.stringify({
-              orderNo: checkoutRes.orderNo,
-              razorpayOrderId: checkoutRes.razorpayOrderId,
-              outcome: 'success'
-            })
-          });
-          var verify = await apiFetch('/api/checkout/verify-payment', {
-            method: 'POST',
-            body: JSON.stringify({
-              orderNo: checkoutRes.orderNo,
-              razorpay_order_id: signed.razorpay_order_id,
-              razorpay_payment_id: signed.razorpay_payment_id,
-              razorpay_signature: signed.razorpay_signature,
-              outcome: 'success'
-            })
-          });
-          if (verify && verify.verified && verify.order) {
-            backdrop.remove();
-            saveCart([]);
-            setCouponCode('');
-            formErrorMsg = '';
-            renderOrderConfirmation(verify.order);
-            showToast('Payment verified & Order Confirmed');
-          } else {
-            throw new Error('Backend payment verification returned invalid status.');
+    async function openOfficialRazorpayCheckout(checkoutRes) {
+      try {
+        var RazorpayCtor = await loadRazorpaySdk();
+        var settled = false;
+        var rzp = new RazorpayCtor({
+          key: checkoutRes.razorpayKeyId,
+          amount: checkoutRes.amountPaise,
+          currency: checkoutRes.currency || 'INR',
+          name: 'ABOLII | Royal Heritage Sarees',
+          description: 'Order ' + checkoutRes.orderNo,
+          order_id: checkoutRes.razorpayOrderId,
+          prefill: {
+            name: draft.customerName.trim(),
+            email: draft.email.trim(),
+            contact: draft.mobile.trim()
+          },
+          theme: { color: '#722F3D' },
+          handler: async function (rzpResp) {
+            settled = true;
+            try {
+              var verify = await apiFetch('/api/checkout/verify-payment', {
+                method: 'POST',
+                body: JSON.stringify({
+                  orderNo: checkoutRes.orderNo,
+                  razorpay_order_id: rzpResp.razorpay_order_id,
+                  razorpay_payment_id: rzpResp.razorpay_payment_id,
+                  razorpay_signature: rzpResp.razorpay_signature,
+                  outcome: 'success'
+                })
+              });
+              if (verify && verify.verified && verify.order) {
+                saveCart([]);
+                setCouponCode('');
+                formErrorMsg = '';
+                renderOrderConfirmation(verify.order);
+                showToast('Payment verified & Order Confirmed');
+              } else {
+                throw new Error('Backend payment verification returned invalid status.');
+              }
+            } catch (err) {
+              formErrorMsg = err.message || 'Payment verification failed. Your Shopping Bag remains intact.';
+              renderCart();
+            }
+          },
+          modal: {
+            ondismiss: async function () {
+              if (settled) return;
+              settled = true;
+              try {
+                await apiFetch('/api/checkout/verify-payment', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    orderNo: checkoutRes.orderNo,
+                    razorpay_order_id: checkoutRes.razorpayOrderId,
+                    outcome: 'failed'
+                  })
+                });
+              } catch (e) {}
+              formErrorMsg = 'Payment was cancelled for ' + checkoutRes.orderNo + '. Your Shopping Bag remains intact so you can retry.';
+              renderCart();
+              showToast('Payment cancelled — Bag items preserved');
+            }
           }
-        } catch (err) {
-          btnSuccess.disabled = false;
-          btnFail.disabled = false;
-          statusEl.textContent = err.message || 'Verification failed.';
-        }
-      });
-
-      btnFail.addEventListener('click', async function () {
-        btnSuccess.disabled = true;
-        btnFail.disabled = true;
-        statusEl.textContent = 'Recording declined transaction...';
-        try {
-          await apiFetch('/api/checkout/verify-payment', {
-            method: 'POST',
-            body: JSON.stringify({
-              orderNo: checkoutRes.orderNo,
-              razorpay_order_id: checkoutRes.razorpayOrderId,
-              outcome: 'failed'
-            })
-          });
-        } catch (err) {}
-        backdrop.remove();
-        formErrorMsg = 'Payment was declined or cancelled for ' + checkoutRes.orderNo + '. Your Shopping Bag remains intact so you can retry.';
+        });
+        rzp.on('payment.failed', async function () {
+          if (settled) return;
+          settled = true;
+          try {
+            await apiFetch('/api/checkout/verify-payment', {
+              method: 'POST',
+              body: JSON.stringify({
+                orderNo: checkoutRes.orderNo,
+                razorpay_order_id: checkoutRes.razorpayOrderId,
+                outcome: 'failed'
+              })
+            });
+          } catch (e) {}
+          formErrorMsg = 'Payment declined for ' + checkoutRes.orderNo + '. Your Shopping Bag remains intact.';
+          renderCart();
+          showToast('Payment declined — Bag items preserved');
+        });
+        rzp.open();
+      } catch (err) {
+        formErrorMsg = err.message || 'Unable to launch official Razorpay Checkout.';
         renderCart();
-        showToast('Payment declined — Bag items preserved');
-      });
+      }
     }
 
     function renderCart() {
@@ -1379,7 +1415,7 @@
         submittingOrder = false;
         if (res.requiresPayment) {
           renderCart();
-          openTestGatewayModal(res);
+          openOfficialRazorpayCheckout(res);
         } else if (res.order) {
           saveCart([]);
           setCouponCode('');

@@ -581,12 +581,12 @@
       });
     }
 
-    /* Delivery Pincode Checker */
+    /* Delivery Pincode Checker (Live Shiprocket Serviceability API + Honest Config Status) */
     var pinForm = document.getElementById('abolii-pincode-form');
     var pinInput = document.getElementById('abolii-pincode-input');
     var pinOut = document.getElementById('abolii-pincode-result');
     if (pinForm && pinInput && pinOut) {
-      pinForm.addEventListener('submit', function (e) {
+      pinForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         var code = pinInput.value.replace(/\s+/g, '');
         if (!/^[1-8][0-9]{5}$/.test(code)) {
@@ -594,13 +594,28 @@
           pinOut.textContent = 'Please enter a valid 6-digit Indian pincode (e.g. 400001, 110001, 560001).';
           return;
         }
-        var metroPrefixes = ['11', '40', '41', '50', '56', '60', '70', '30', '38'];
-        var prefix = code.slice(0, 2);
-        pinOut.className = 'abolii-pincode-result is-ok';
-        if (metroPrefixes.indexOf(prefix) !== -1) {
-          pinOut.textContent = 'Pincode ' + code + ': Complimentary Insured Express Delivery available — estimated arrival in 3–5 business days (indicative estimate).';
-        } else {
-          pinOut.textContent = 'Pincode ' + code + ': Complimentary Insured Courier Delivery available — estimated arrival in 5–7 business days (indicative estimate).';
+        pinOut.className = 'abolii-pincode-result';
+        pinOut.textContent = 'Checking live courier serviceability for PIN ' + code + '...';
+        try {
+          var res = await fetch('/api/shipping/serviceability?pincode=' + encodeURIComponent(code), { credentials: 'same-origin' });
+          var d = await res.json().catch(function () { return {}; });
+          if (res.ok && d.configured && d.serviceable && d.recommended) {
+            var c = d.recommended;
+            pinOut.className = 'abolii-pincode-result is-ok';
+            pinOut.textContent = 'PIN ' + code + ' serviceable via ' + c.courier_name + (c.etd ? ' — Estimated delivery: ' + c.etd : '') + (c.rate ? ' (Standard rate ₹' + Math.round(c.rate) + ', complimentary on eligible sarees)' : '') + '.';
+          } else if (res.ok && d.configured && d.serviceable === false) {
+            pinOut.className = 'abolii-pincode-result is-err';
+            pinOut.textContent = 'PIN ' + code + ' is currently not serviceable for courier dispatch. Contact ABOLII Concierge for assistance.';
+          } else if (res.status === 503 || d.configured === false) {
+            pinOut.className = 'abolii-pincode-result is-ok';
+            pinOut.textContent = 'PIN ' + code + ': Valid 6-digit Indian PIN code. Live Shiprocket courier serviceability & exact ETD will activate once courier API credentials are configured.';
+          } else {
+            pinOut.className = 'abolii-pincode-result is-err';
+            pinOut.textContent = d.error || 'Unable to verify serviceability right now. Please try again.';
+          }
+        } catch (err) {
+          pinOut.className = 'abolii-pincode-result is-err';
+          pinOut.textContent = 'Serviceability check requires an active ABOLII server connection.';
         }
       });
     }
@@ -710,41 +725,59 @@
       })
       .catch(function () {});
 
+    function getCsrfCookie() {
+      try {
+        var parts = document.cookie ? document.cookie.split(';') : [];
+        for (var i = 0; i < parts.length; i++) {
+          var idx = parts[i].indexOf('=');
+          if (idx === -1) continue;
+          if (parts[i].slice(0, idx).trim() === 'abolii_csrf') return decodeURIComponent(parts[i].slice(idx + 1).trim());
+        }
+      } catch (e) {}
+      return '';
+    }
+
     var toggleFormBtn = document.getElementById('abolii-toggle-review-form');
     var revForm = document.getElementById('abolii-review-form');
     if (toggleFormBtn && revForm) {
       toggleFormBtn.addEventListener('click', function () {
         revForm.classList.toggle('is-open');
       });
-      revForm.addEventListener('submit', function (e) {
+      revForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         var name = document.getElementById('abolii-rev-name').value.trim();
         var rating = Number(document.getElementById('abolii-rev-rating').value || 5);
         var title = document.getElementById('abolii-rev-title').value.trim();
         var body = document.getElementById('abolii-rev-body').value.trim();
         if (!name || !title || !body) return;
-        fetch('/api/reviews', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ productId: product.id, author: name, city: 'Patron', rating: rating, title: title, body: body })
-        })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (res) {
-            if (res && res.review && Array.isArray(dbReviews)) {
-              dbReviews.unshift(res.review);
-            } else {
-              saveStoredReview(product.id, { author: name, city: 'Verified Patron', rating: rating, date: 'Just Now', title: title, body: body });
-            }
-            renderReviews();
-          })
-          .catch(function () {
-            saveStoredReview(product.id, { author: name, city: 'Verified Patron', rating: rating, date: 'Just Now', title: title, body: body });
-            renderReviews();
+        try {
+          var csrf = getCsrfCookie();
+          if (!csrf) {
+            var tr = await fetch('/api/csrf-token', { credentials: 'same-origin' });
+            var td = await tr.json().catch(function () { return {}; });
+            csrf = getCsrfCookie() || td.csrfToken || '';
+          }
+          var resp = await fetch('/api/reviews', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, csrf ? { 'X-CSRF-Token': csrf } : {}),
+            body: JSON.stringify({ productId: product.id, author: name, city: 'Patron', rating: rating, title: title, body: body })
           });
-        revForm.reset();
-        revForm.classList.remove('is-open');
-        showToast('Thank you for sharing your saree review');
+          var res = await resp.json().catch(function () { return {}; });
+          if (!resp.ok) {
+            showToast(res.error || 'Could not submit review.');
+            return;
+          }
+          if (res && res.review && res.review.status === 'APPROVED') {
+            if (Array.isArray(dbReviews)) dbReviews.unshift(res.review);
+            renderReviews();
+          }
+          revForm.reset();
+          revForm.classList.remove('is-open');
+          showToast(res.message || 'Thank you! Your review has been submitted for Atelier moderation.');
+        } catch (err) {
+          showToast('Unable to submit review right now. Please ensure the server is running.');
+        }
       });
     }
 

@@ -51,17 +51,47 @@
   function badgeCls(s) {
     var u = String(s || '').toUpperCase();
     if (u === 'PAID' || u === 'PLACED' || u === 'DELIVERED' || u === 'APPROVED' || u === 'RESOLVED') return 'is-paid';
-    if (u.indexOf('FAIL') >= 0 || u.indexOf('CANCEL') >= 0 || u === 'HIDDEN') return 'is-failed';
+    if (u.indexOf('FAIL') >= 0 || u.indexOf('CANCEL') >= 0 || u === 'HIDDEN' || u === 'REJECTED') return 'is-failed';
     if (u.indexOf('PENDING') >= 0 || u.indexOf('REQUEST') >= 0 || u === 'PROCESSING' || u === 'SHIPPED' || u === 'OUT FOR DELIVERY' || u === 'IN_PROGRESS' || u === 'NEW') return 'is-pending';
     return '';
   }
 
+  function readCookie(name) {
+    try {
+      var parts = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < parts.length; i++) {
+        var idx = parts[i].indexOf('=');
+        if (idx === -1) continue;
+        if (parts[i].slice(0, idx).trim() === name) return decodeURIComponent(parts[i].slice(idx + 1).trim());
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function ensureCsrf() {
+    var tok = readCookie('abolii_csrf');
+    if (tok) return tok;
+    try {
+      var r = await fetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
+      var d = await r.json().catch(function () { return {}; });
+      return readCookie('abolii_csrf') || d.csrfToken || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   async function api(path, opts) {
+    var baseOpts = opts || {};
+    var method = String(baseOpts.method || 'GET').toUpperCase();
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, baseOpts.headers || {});
+    if (method !== 'GET' && method !== 'HEAD') {
+      var csrfTok = await ensureCsrf();
+      if (csrfTok) headers['X-CSRF-Token'] = csrfTok;
+    }
     var reqOpts = Object.assign({
-      method: 'GET',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }
-    }, opts || {});
+      method: method,
+      credentials: 'same-origin'
+    }, baseOpts, { headers: headers });
     var res = await fetch(path, reqOpts);
     var text = await res.text();
     var data = {};
@@ -98,6 +128,7 @@
       coupons: [],
       shippingSettings: null,
       shipments: [],
+      integrationsStatus: null,
       reviews: [],
       faqs: [],
       contentBlocks: [],
@@ -142,6 +173,7 @@
           var sh = await api('/api/admin/shipping');
           state.shippingSettings = sh.shippingSettings || null;
           state.shipments = sh.shipments || [];
+          state.integrationsStatus = await api('/api/admin/integrations/status').catch(function () { return null; });
         } else if (modKey === 'reviews') {
           var rv = await api('/api/admin/reviews');
           state.reviews = rv.reviews || [];
@@ -466,13 +498,56 @@
 
     function renderShipping() {
       var s = state.shippingSettings || {};
+      var integ = state.integrationsStatus || {};
+      var rzp = integ.razorpay || {};
+      var sr = integ.shiprocket || {};
+      var msg = integ.messaging || {};
+      var logs = Array.isArray(integ.notificationLogs) ? integ.notificationLogs : [];
+
       var shipRows = state.shipments.slice(0, 20).map(function (o) {
         var addr = o.shippingAddress || {};
-        return '<tr><td><strong>' + esc(o.orderNo) + '</strong></td><td>' + esc(o.courierPartner || '') + '</td><td><code>' + esc(o.trackingCode) + '</code></td><td>' + esc((addr.city || '') + ', ' + (addr.state || '')) + '</td><td><span class="abolii-badge ' + badgeCls(o.orderStatus) + '">' + esc(o.orderStatus) + '</span></td></tr>';
-      }).join('') || '<tr><td colspan="5">No shipments recorded yet.</td></tr>';
+        var srBtns =
+          (!o.shiprocketShipmentId
+            ? '<button type="button" class="abolii-link-btn" data-sr-action="create" data-sr-order="' + esc(o.orderNo) + '">Create Shipment</button>'
+            : '') +
+          (o.shiprocketShipmentId && !o.awbCode
+            ? '<button type="button" class="abolii-link-btn" data-sr-action="assign-awb" data-sr-order="' + esc(o.orderNo) + '" style="margin-right:6px;">Assign AWB</button>'
+            : '') +
+          (o.shiprocketShipmentId
+            ? '<button type="button" class="abolii-link-btn" data-sr-action="label" data-sr-order="' + esc(o.orderNo) + '" style="margin-right:6px;">Label</button>' +
+              '<button type="button" class="abolii-link-btn" data-sr-action="pickup" data-sr-order="' + esc(o.orderNo) + '" style="margin-right:6px;">Pickup</button>'
+            : '') +
+          (o.awbCode
+            ? '<button type="button" class="abolii-link-btn" data-sr-action="track" data-sr-order="' + esc(o.orderNo) + '">Live Track</button>'
+            : '');
+        return (
+          '<tr>' +
+            '<td><strong>' + esc(o.orderNo) + '</strong>' + (o.shiprocketOrderId ? '<div style="font-size:11px;color:#5A4F52;">SR #' + esc(o.shiprocketOrderId) + '</div>' : '') + '</td>' +
+            '<td>' + esc(o.courierPartner || '') + '</td>' +
+            '<td><code>' + esc(o.awbCode || o.trackingCode) + '</code>' + (o.labelUrl ? '<div><a href="' + esc(o.labelUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#6B1D2F;">Label PDF</a></div>' : '') + '</td>' +
+            '<td>' + esc((addr.city || '') + ', ' + (addr.state || '') + ' ' + (addr.pincode || '')) + '</td>' +
+            '<td><span class="abolii-badge ' + badgeCls(o.orderStatus) + '">' + esc(o.orderStatus) + '</span></td>' +
+            '<td style="white-space:nowrap;">' + srBtns + '</td>' +
+          '</tr>'
+        );
+      }).join('') || '<tr><td colspan="6">No shipments recorded yet.</td></tr>';
+
+      var logRows = logs.slice(0, 12).map(function (lg) {
+        return '<tr><td><strong>' + esc(lg.order_no) + '</strong></td><td>' + esc(lg.channel) + '</td><td>' + esc(lg.event_type) + '</td><td>' + esc(lg.recipient) + '</td><td><span class="abolii-badge ' + (lg.status === 'SENT' ? 'is-paid' : (lg.status === 'FAILED' ? 'is-failed' : 'is-pending')) + '">' + esc(lg.status) + '</span></td><td>' + esc(lg.detail) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6">No notifications dispatched yet.</td></tr>';
 
       return (
         '<h2 class="h4" style="text-transform:uppercase; margin:0 0 18px;">Shipping &amp; Courier Configuration</h2>' +
+        '<div class="abolii-admin-card" style="margin-bottom:20px;">' +
+          '<h3 class="abolii-co-title">Configured Gateway &amp; Notification Providers</h3>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12.5px;">' +
+            '<span class="abolii-badge ' + (rzp.configured ? 'is-paid' : 'is-pending') + '">Razorpay: ' + (rzp.configured ? esc(rzp.mode.toUpperCase()) : 'Awaiting Env Credentials') + '</span>' +
+            '<span class="abolii-badge ' + (sr.configured ? 'is-paid' : 'is-pending') + '">Shiprocket: ' + (sr.configured ? 'Configured' : 'Awaiting Env Credentials') + '</span>' +
+            '<span class="abolii-badge ' + (msg.emailConfigured ? 'is-paid' : 'is-pending') + '">Email (SMTP): ' + (msg.emailConfigured ? 'Configured' : 'Awaiting Env Credentials') + '</span>' +
+            '<span class="abolii-badge ' + (msg.smsConfigured ? 'is-paid' : 'is-pending') + '">SMS (' + esc(msg.smsProvider || 'none') + '): ' + (msg.smsConfigured ? 'Configured' : 'Awaiting Env Credentials') + '</span>' +
+            '<span class="abolii-badge ' + (msg.whatsappConfigured ? 'is-paid' : 'is-pending') + '">WhatsApp (' + esc(msg.whatsappProvider || 'none') + '): ' + (msg.whatsappConfigured ? 'Configured' : 'Awaiting Env Credentials') + '</span>' +
+          '</div>' +
+        '</div>' +
         '<form id="abolii-adm-ship-form" class="abolii-admin-card">' +
           '<div class="abolii-co-grid-2">' +
             '<label class="abolii-co-label">Free Standard Shipping Above (₹)<input class="abolii-input" type="number" name="free_shipping_threshold" value="' + Number(s.free_shipping_threshold || 15000) + '"></label>' +
@@ -489,7 +564,9 @@
           '<label class="abolii-co-label">Delivery Window Notice<input class="abolii-input" type="text" name="delivery_window_india" value="' + esc(s.delivery_window_india || '') + '"></label>' +
           '<button type="submit" class="abolii-btn-primary" style="width:auto; padding-inline:24px; margin-top:6px;">Save Shipping Rules</button>' +
         '</form>' +
-        '<div class="abolii-admin-table-wrap"><table class="abolii-admin-table"><thead><tr><th>Order</th><th>Courier</th><th>Tracking ID</th><th>Destination</th><th>Status</th></tr></thead><tbody>' + shipRows + '</tbody></table></div>'
+        '<div class="abolii-admin-table-wrap"><table class="abolii-admin-table"><thead><tr><th>Order</th><th>Courier</th><th>AWB / Tracking</th><th>Destination</th><th>Status</th><th>Shiprocket Fulfilment</th></tr></thead><tbody>' + shipRows + '</tbody></table></div>' +
+        '<h3 class="abolii-co-title" style="margin-top:24px;">Recent Email / SMS / WhatsApp Notification Logs</h3>' +
+        '<div class="abolii-admin-table-wrap"><table class="abolii-admin-table"><thead><tr><th>Order</th><th>Channel</th><th>Event</th><th>Recipient</th><th>Status</th><th>Detail</th></tr></thead><tbody>' + logRows + '</tbody></table></div>'
       );
     }
 
@@ -502,7 +579,9 @@
             '<td><strong>' + esc(r.title) + '</strong><div style="font-size:12px;color:#5A4F52;">' + esc(r.body) + '</div></td>' +
             '<td><span class="abolii-badge ' + badgeCls(r.status) + '">' + esc(r.status) + '</span></td>' +
             '<td style="white-space:nowrap;">' +
-              '<button type="button" class="abolii-link-btn" data-rev-status="' + r.id + '" data-next="' + (r.status === 'APPROVED' ? 'HIDDEN' : 'APPROVED') + '" style="margin-right:8px;">' + (r.status === 'APPROVED' ? 'Hide' : 'Approve') + '</button>' +
+              (r.status !== 'APPROVED' ? '<button type="button" class="abolii-link-btn" data-rev-status="' + r.id + '" data-next="APPROVED" style="margin-right:8px; color:#1F5B39;">Approve</button>' : '') +
+              (r.status !== 'REJECTED' ? '<button type="button" class="abolii-link-btn" data-rev-status="' + r.id + '" data-next="REJECTED" style="margin-right:8px; color:#6B1D2F;">Reject</button>' : '') +
+              (r.status === 'APPROVED' ? '<button type="button" class="abolii-link-btn" data-rev-status="' + r.id + '" data-next="HIDDEN" style="margin-right:8px;">Hide</button>' : '') +
               '<button type="button" class="abolii-link-btn" data-rev-del="' + r.id + '" style="color:#6B1D2F;">Delete</button>' +
             '</td>' +
           '</tr>'
@@ -838,6 +917,25 @@
           notify('FAQ deleted.', 'success');
           await loadModuleData('content');
         } catch (err) { notify(err.message, 'error'); render(); }
+        return;
+      }
+      var srBtn = e.target.closest('[data-sr-action]');
+      if (srBtn) {
+        var srOrder = srBtn.getAttribute('data-sr-order');
+        var srAct = srBtn.getAttribute('data-sr-action');
+        try {
+          if (srAct === 'track') {
+            var tr = await api('/api/admin/orders/' + encodeURIComponent(srOrder) + '/shiprocket/track');
+            notify('Tracking fetched: ' + JSON.stringify(tr.tracking || tr).slice(0, 140), 'info');
+          } else {
+            var srRes = await api('/api/admin/orders/' + encodeURIComponent(srOrder) + '/shiprocket/' + encodeURIComponent(srAct), {
+              method: 'POST',
+              body: JSON.stringify({})
+            });
+            notify('Shiprocket ' + srAct + ' updated (' + srOrder + ')' + (srRes.awbCode ? ' · AWB ' + srRes.awbCode : ''), 'success');
+          }
+          await loadModuleData('shipping');
+        } catch (err) { notify(err.message || 'Shiprocket action failed', 'error'); render(); }
       }
     });
 

@@ -13,6 +13,7 @@ Serves the storefront over HTTP with SQLite persistence (data/abolii.db) across:
 from __future__ import annotations
 
 import base64
+import collections
 import datetime
 import hashlib
 import hmac
@@ -23,11 +24,18 @@ import os
 import re
 import secrets
 import sqlite3
+import sys
+import threading
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+import integrations
 DATA_DIR = ROOT_DIR / "data"
 DB_PATH = DATA_DIR / "abolii.db"
 SEED_CATALOG_PATH = DATA_DIR / "seed_catalog.json"
@@ -35,13 +43,65 @@ UPLOAD_DIR = ROOT_DIR / "images" / "uploads"
 
 HOST = os.environ.get("ABOLII_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ABOLII_PORT", "8765"))
+ABOLII_ENV = os.environ.get("ABOLII_ENV", "development").strip().lower()
+IS_PRODUCTION = ABOLII_ENV == "production"
+FORCE_HTTPS = os.environ.get("ABOLII_FORCE_HTTPS", "").strip() == "1" or IS_PRODUCTION
 
-RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "rzp_test_ABOLIIHeritage")
-RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "abolii_test_rzp_secret_2026")
-SESSION_SECRET = os.environ.get("ABOLII_SESSION_SECRET", "abolii_session_hmac_key_2026").encode("utf-8")
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+RAZORPAY_OFFICIAL_ENABLED = os.environ.get("RAZORPAY_OFFICIAL_ENABLED", "").strip() == "1"
 
-ADMIN_SEED_EMAIL = os.environ.get("ABOLII_ADMIN_EMAIL", "admin@aboliisarees.com").strip().lower()
-ADMIN_SEED_PASSWORD = os.environ.get("ABOLII_ADMIN_PASSWORD", "AboliiAdmin@2026")
+_ENV_SESSION_SECRET = os.environ.get("ABOLII_SESSION_SECRET", "").strip()
+if IS_PRODUCTION and len(_ENV_SESSION_SECRET) < 16:
+    raise RuntimeError("ABOLII_SESSION_SECRET environment variable (min 16 chars) is required in production.")
+SESSION_SECRET = (_ENV_SESSION_SECRET.encode("utf-8") if _ENV_SESSION_SECRET else secrets.token_bytes(32))
+
+ADMIN_SEED_EMAIL = os.environ.get("ABOLII_ADMIN_EMAIL", "").strip().lower()
+ADMIN_SEED_PASSWORD = os.environ.get("ABOLII_ADMIN_PASSWORD", "")
+
+# Thread-safe sliding-window rate limiter for authentication & sensitive endpoints
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[tuple[str, str], collections.deque[float]] = {}
+PENDING_ORDER_EXPIRY_MINUTES = 30
+
+
+def is_rate_limited(ip: str, bucket: str, limit: int, window_seconds: int) -> int:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    key = (ip, bucket)
+    with _RATE_LOCK:
+        dq = _RATE_BUCKETS.get(key)
+        if not dq:
+            return 0
+        while dq and dq[0] < cutoff:
+            dq.popleft()
+        if len(dq) >= limit:
+            return max(1, int(window_seconds - (now - dq[0])))
+        return 0
+
+
+def record_rate_hit(ip: str, bucket: str, window_seconds: int) -> None:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    key = (ip, bucket)
+    with _RATE_LOCK:
+        dq = _RATE_BUCKETS.setdefault(key, collections.deque())
+        while dq and dq[0] < cutoff:
+            dq.popleft()
+        dq.append(now)
+
+
+def clear_rate_hits(ip: str, bucket: str) -> None:
+    with _RATE_LOCK:
+        _RATE_BUCKETS.pop((ip, bucket), None)
+
+
+def is_razorpay_configured() -> bool:
+    if RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET:
+        if RAZORPAY_KEY_ID.startswith("rzp_live_") and not RAZORPAY_OFFICIAL_ENABLED:
+            return False
+        return True
+    return bool(integrations.get_razorpay_config()["configured"])
 
 # Fallback price directory when seed file/item is a Gift Card
 GIFT_CARD_PRICES = {
@@ -277,6 +337,7 @@ def init_db() -> None:
                 razorpay_signature TEXT NOT NULL DEFAULT '',
                 cancel_reason TEXT NOT NULL DEFAULT '',
                 return_request_json TEXT NOT NULL DEFAULT '',
+                stock_deducted INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
@@ -383,7 +444,26 @@ def init_db() -> None:
                 rating INTEGER NOT NULL,
                 title TEXT NOT NULL,
                 body TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'APPROVED',
+                status TEXT NOT NULL DEFAULT 'PENDING',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS webhook_events (
+                event_key TEXT PRIMARY KEY,
+                provider TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                processed_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS notification_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_no TEXT NOT NULL,
+                channel TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                recipient TEXT NOT NULL,
+                status TEXT NOT NULL,
+                detail TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
             """
@@ -401,12 +481,28 @@ def init_db() -> None:
             conn.execute("ALTER TABLE orders ADD COLUMN tracking_url TEXT NOT NULL DEFAULT ''")
         if "shipment_notes" not in order_cols:
             conn.execute("ALTER TABLE orders ADD COLUMN shipment_notes TEXT NOT NULL DEFAULT 'Steamed & muslin-wrapped heirloom packaging'")
+        if "stock_deducted" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN stock_deducted INTEGER NOT NULL DEFAULT 0")
+        if "shiprocket_order_id" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN shiprocket_order_id TEXT NOT NULL DEFAULT ''")
+        if "shiprocket_shipment_id" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT NOT NULL DEFAULT ''")
+        if "awb_code" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN awb_code TEXT NOT NULL DEFAULT ''")
+        if "label_url" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN label_url TEXT NOT NULL DEFAULT ''")
+        if "pickup_scheduled_at" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN pickup_scheduled_at TEXT NOT NULL DEFAULT ''")
+        if "sms_opt_in" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN sms_opt_in INTEGER NOT NULL DEFAULT 1")
+        if "whatsapp_opt_in" not in order_cols:
+            conn.execute("ALTER TABLE orders ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 1")
 
         ts = now_iso()
 
-        # Seed default Admin user if none exists
+        # Seed Admin user ONLY when none exists AND credentials are supplied via environment variables
         adm = conn.execute("SELECT id FROM users WHERE role = 'admin'").fetchone()
-        if not adm:
+        if not adm and ADMIN_SEED_EMAIL and len(ADMIN_SEED_PASSWORD) >= 8:
             existing_adm_email = conn.execute("SELECT id FROM users WHERE LOWER(email) = ?", (ADMIN_SEED_EMAIL,)).fetchone()
             pw_hash, pw_salt = hash_password(ADMIN_SEED_PASSWORD)
             if existing_adm_email:
@@ -416,6 +512,8 @@ def init_db() -> None:
                     "INSERT INTO users (name, email, mobile, role, password_hash, password_salt, created_at) VALUES (?, ?, ?, 'admin', ?, ?, ?)",
                     ("ABOLII Atelier Admin", ADMIN_SEED_EMAIL, "9820001234", pw_hash, pw_salt, ts),
                 )
+        elif not adm:
+            print("WARNING: No admin account exists in DB. Set ABOLII_ADMIN_EMAIL and ABOLII_ADMIN_PASSWORD (min 8 chars) to seed one.")
 
         # Seed Shipping Settings
         if not conn.execute("SELECT id FROM shipping_settings WHERE id = 1").fetchone():
@@ -533,9 +631,18 @@ def calculate_totals(conn: sqlite3.Connection, items: list[dict], coupon_code: s
 
     subtotal = 0
     normalized_items = []
+    requested_qty_by_pid: dict[str, int] = {}
+
     for raw in items:
+        if not isinstance(raw, dict):
+            return {}, "Invalid cart item format."
         pid = str(raw.get("id") or "").strip()
-        qty = int(raw.get("qty") or raw.get("quantity") or 1)
+        if not pid:
+            return {}, "Invalid or missing product ID."
+        try:
+            qty = int(raw.get("qty") if raw.get("qty") is not None else (raw.get("quantity") if raw.get("quantity") is not None else 1))
+        except (TypeError, ValueError):
+            return {}, "Invalid item quantity."
         if qty < 1 or qty > 20:
             return {}, "Item quantity must be between 1 and 20."
 
@@ -543,21 +650,23 @@ def calculate_totals(conn: sqlite3.Connection, items: list[dict], coupon_code: s
         if prod_row:
             if not prod_row["is_active"]:
                 return {}, f"{prod_row['name']} is currently unavailable."
-            if prod_row["stock"] < qty:
+            requested_qty_by_pid[pid] = requested_qty_by_pid.get(pid, 0) + qty
+            if int(prod_row["stock"]) < requested_qty_by_pid[pid]:
                 return {}, f"Only {prod_row['stock']} piece(s) left in stock for {prod_row['name']}."
             unit = int(prod_row["price_num"])
+            if unit <= 0:
+                return {}, f"Invalid catalog pricing for {prod_row['name']}."
             title = prod_row["name"]
             imgs = json.loads(prod_row["images_json"]) if prod_row["images_json"] else []
             default_img = imgs[0] if imgs else "images/abolii-col-banarasi.jpg"
+            item_url = f"./nn-07-clarks-originals-wallabee-800-brown.html?item={urllib.parse.quote(pid)}"
+        elif pid in GIFT_CARD_PRICES:
+            unit = GIFT_CARD_PRICES[pid]
+            title = f"ABOLII Digital Heirloom Gift Card (₹{unit:,})"
+            default_img = "images/abolii-gift-card.jpg"
+            item_url = "./atticus-finch-clothing-gift-card.html"
         else:
-            unit = GIFT_CARD_PRICES.get(pid)
-            if unit is None:
-                fallback_price = int(raw.get("priceNum") or 0)
-                if fallback_price <= 0:
-                    return {}, f"Unrecognized item pricing for {pid or 'item'}."
-                unit = fallback_price
-            title = str(raw.get("title") or "ABOLII Heritage Saree")
-            default_img = "images/abolii-col-banarasi.jpg"
+            return {}, f"Invalid or unrecognized product ID: '{pid}'."
 
         subtotal += unit * qty
         normalized_items.append(
@@ -567,9 +676,9 @@ def calculate_totals(conn: sqlite3.Connection, items: list[dict], coupon_code: s
                 "price": f"₹{unit:,}",
                 "priceNum": unit,
                 "lineTotal": unit * qty,
-                "colour": str(raw.get("colour") or "Classic"),
-                "image": str(raw.get("image") or default_img),
-                "url": str(raw.get("url") or f"./nn-07-clarks-originals-wallabee-800-brown.html?item={urllib.parse.quote(pid)}"),
+                "colour": str(raw.get("colour") or "Classic")[:120],
+                "image": default_img,
+                "url": item_url,
                 "qty": qty,
             }
         )
@@ -613,21 +722,91 @@ def calculate_totals(conn: sqlite3.Connection, items: list[dict], coupon_code: s
     }, None
 
 
-def decrement_order_stock(conn: sqlite3.Connection, items_json: str) -> None:
+def _aggregate_product_qtys(items_json: str) -> dict[str, int]:
     try:
         items = json.loads(items_json)
     except Exception:
+        return {}
+    totals: dict[str, int] = {}
+    for it in items:
+        pid = str(it.get("id") or "").strip()
+        qty = int(it.get("qty") or 0)
+        if pid and qty > 0 and pid not in GIFT_CARD_PRICES:
+            totals[pid] = totals.get(pid, 0) + qty
+    return totals
+
+
+def decrement_order_stock(conn: sqlite3.Connection, items_json: str, order_no: str) -> tuple[bool, str | None]:
+    claim = conn.execute(
+        "UPDATE orders SET stock_deducted = 1 WHERE order_no = ? AND stock_deducted = 0",
+        (order_no,),
+    )
+    if claim.rowcount == 0:
+        return True, None  # Already deducted for this order
+
+    ts = now_iso()
+    qty_map = _aggregate_product_qtys(items_json)
+    deducted: list[tuple[str, int]] = []
+    for pid, qty in qty_map.items():
+        upd = conn.execute(
+            "UPDATE products SET stock = stock - ?, updated_at = ? WHERE id = ? AND stock >= ?",
+            (qty, ts, pid, qty),
+        )
+        if upd.rowcount == 0:
+            for prev_pid, prev_qty in deducted:
+                conn.execute("UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?", (prev_qty, ts, prev_pid))
+            conn.execute("UPDATE orders SET stock_deducted = 0 WHERE order_no = ?", (order_no,))
+            row = conn.execute("SELECT name, stock FROM products WHERE id = ?", (pid,)).fetchone()
+            msg = f"Insufficient stock for {row['name']} ({row['stock']} left)." if row else "Product stock no longer available."
+            return False, msg
+        deducted.append((pid, qty))
+    return True, None
+
+
+def restore_order_stock(conn: sqlite3.Connection, order_no: str) -> bool:
+    ts = now_iso()
+    claim = conn.execute(
+        "UPDATE orders SET stock_deducted = 0, updated_at = ? WHERE order_no = ? AND stock_deducted = 1",
+        (ts, order_no),
+    )
+    if claim.rowcount == 0:
+        return False
+
+    row = conn.execute("SELECT items_json FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+    if not row:
+        return False
+    qty_map = _aggregate_product_qtys(row["items_json"])
+    for pid, qty in qty_map.items():
+        conn.execute(
+            "UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?",
+            (qty, ts, pid),
+        )
+    return True
+
+
+def expire_stale_pending_orders(conn: sqlite3.Connection) -> None:
+    cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=PENDING_ORDER_EXPIRY_MINUTES)).isoformat()
+    stale = conn.execute(
+        "SELECT order_no FROM orders WHERE payment_status = 'PENDING' AND order_status = 'Payment Pending' AND created_at < ?",
+        (cutoff,),
+    ).fetchall()
+    if not stale:
         return
     ts = now_iso()
-    for it in items:
-        pid = it.get("id")
-        qty = int(it.get("qty") or 1)
-        if pid and qty > 0:
-            conn.execute("UPDATE products SET stock = MAX(0, stock - ?), updated_at = ? WHERE id = ?", (qty, ts, pid))
+    for r in stale:
+        ono = r["order_no"]
+        conn.execute(
+            "UPDATE orders SET payment_status = 'FAILED', order_status = 'Payment Failed', updated_at = ? WHERE order_no = ? AND payment_status = 'PENDING'",
+            (ts, ono),
+        )
+        restore_order_stock(conn, ono)
 
 
-def create_razorpay_order_test(amount_paise: int, receipt_no: str) -> str:
-    if RAZORPAY_KEY_ID.startswith("rzp_test_") and os.environ.get("RAZORPAY_LIVE_TEST_API") == "1":
+def create_razorpay_order_official(amount_paise: int, receipt_no: str) -> tuple[str | None, str | None]:
+    if not is_razorpay_configured():
+        return None, "Online payments (Razorpay) are not enabled until official merchant keys are configured."
+    # If module-level overrides exist in memory (e.g. test harness), pass cleanly via env or call integrations
+    if RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET:
         payload = json.dumps({"amount": amount_paise, "currency": "INR", "receipt": receipt_no}).encode("utf-8")
         req = urllib.request.Request(
             "https://api.razorpay.com/v1/orders",
@@ -637,11 +816,16 @@ def create_razorpay_order_test(amount_paise: int, receipt_no: str) -> str:
         )
         auth = base64.b64encode(f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode("utf-8")).decode("ascii")
         req.add_header("Authorization", f"Basic {auth}")
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if data.get("id"):
-                return str(data["id"])
-    return "order_rzp_" + secrets.token_hex(7)
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                if data.get("id"):
+                    return str(data["id"]), None
+                return None, "Payment gateway failed to create an order ID."
+        except Exception as exc:
+            return None, f"Unable to initialize Razorpay order: {exc}"
+    data, err = integrations.razorpay_create_order(amount_paise, receipt_no)
+    return (str(data["id"]) if data and data.get("id") else None), err
 
 
 def format_product_row(row: sqlite3.Row) -> dict:
@@ -716,11 +900,84 @@ def format_order_row(row: sqlite3.Row) -> dict:
         "trackingSteps": build_tracking_steps(norm_status),
         "razorpayOrderId": row["razorpay_order_id"],
         "razorpayPaymentId": row["razorpay_payment_id"],
+        "shiprocketOrderId": row["shiprocket_order_id"] if "shiprocket_order_id" in row.keys() else "",
+        "shiprocketShipmentId": row["shiprocket_shipment_id"] if "shiprocket_shipment_id" in row.keys() else "",
+        "awbCode": row["awb_code"] if "awb_code" in row.keys() else "",
+        "labelUrl": row["label_url"] if "label_url" in row.keys() else "",
+        "pickupScheduledAt": row["pickup_scheduled_at"] if "pickup_scheduled_at" in row.keys() else "",
         "cancelReason": row["cancel_reason"],
         "returnRequest": json.loads(row["return_request_json"]) if row["return_request_json"] else None,
         "createdAt": row["created_at"],
         "updatedAt": row["updated_at"],
     }
+
+
+def dispatch_order_notifications(conn: sqlite3.Connection, order_row: sqlite3.Row, event_type: str) -> list[dict]:
+    order_no = order_row["order_no"]
+    cname = order_row["customer_name"]
+    cemail = order_row["customer_email"]
+    cmobile = order_row["customer_mobile"]
+    total = int(order_row["final_total"] or 0)
+    track = (order_row["awb_code"] if "awb_code" in order_row.keys() and order_row["awb_code"] else order_row["tracking_code"]) or "Pending"
+    courier = (order_row["courier_partner"] if "courier_partner" in order_row.keys() else "") or "Courier Partner"
+    turl = order_row["tracking_url"] if "tracking_url" in order_row.keys() else ""
+    pay_status = order_row["payment_status"]
+
+    subjects = {
+        "ORDER_CONFIRMED": f"ABOLII Order Confirmed — {order_no}",
+        "PAYMENT_CONFIRMED": f"ABOLII Payment Receipt — {order_no}",
+        "PAYMENT_FAILED": f"ABOLII Payment Attention Needed — {order_no}",
+        "ORDER_DISPATCHED": f"Your ABOLII Saree Has Dispatched — {order_no}",
+        "SHIPMENT_TRACKING": f"Shipment Update for Order {order_no} ({track})",
+        "ORDER_DELIVERED": f"Delivered: ABOLII Order {order_no}",
+        "ORDER_CANCELLED": f"ABOLII Order Cancellation Update — {order_no}",
+        "REFUND_UPDATED": f"ABOLII Refund Status ({pay_status}) — {order_no}",
+    }
+    subject = subjects.get(event_type, f"ABOLII Order Update — {order_no}")
+    short_msg = (
+        f"Dear {cname}, ABOLII update for {order_no} ({event_type.replace('_', ' ').title()}): "
+        f"Amount INR {total:,}, Status {order_row['order_status']}, Payment {pay_status}, "
+        f"Tracking {track} ({courier})."
+    )
+    html_body = (
+        f"<div style='font-family:Georgia,serif;color:#1E181A;max-width:560px;padding:20px;border:1px solid #D9C9B3'>"
+        f"<p style='font-size:11px;letter-spacing:2px;color:#722F3D;text-transform:uppercase;margin:0 0 8px'>ABOLII | Royal Heritage Sarees</p>"
+        f"<h2 style='margin:0 0 12px;color:#1E181A'>{subject}</h2>"
+        f"<p>Dear {cname},</p>"
+        f"<p>{short_msg}</p>"
+        + (f"<p><a href='{turl}' style='color:#722F3D;font-weight:bold'>Track Courier Shipment &rarr;</a></p>" if turl else "")
+        + "<p style='font-size:12px;color:#5A4F52;margin-top:18px'>Warm regards,<br>ABOLII Atelier Concierge</p></div>"
+    )
+
+    ts = now_iso()
+    logs = []
+
+    e_stat, e_det = integrations.send_transactional_email(cemail, subject, html_body, short_msg)
+    conn.execute(
+        "INSERT INTO notification_logs (order_no, channel, event_type, recipient, status, detail, created_at) VALUES (?, 'EMAIL', ?, ?, ?, ?, ?)",
+        (order_no, event_type, cemail, e_stat, e_det, ts),
+    )
+    logs.append({"channel": "EMAIL", "status": e_stat, "detail": e_det})
+
+    sms_opt = int(order_row["sms_opt_in"]) if "sms_opt_in" in order_row.keys() else 1
+    if sms_opt:
+        s_stat, s_det = integrations.send_sms_notification(cmobile, short_msg)
+        conn.execute(
+            "INSERT INTO notification_logs (order_no, channel, event_type, recipient, status, detail, created_at) VALUES (?, 'SMS', ?, ?, ?, ?, ?)",
+            (order_no, event_type, cmobile, s_stat, s_det, ts),
+        )
+        logs.append({"channel": "SMS", "status": s_stat, "detail": s_det})
+
+    wa_opt = int(order_row["whatsapp_opt_in"]) if "whatsapp_opt_in" in order_row.keys() else 1
+    if wa_opt:
+        w_stat, w_det = integrations.send_whatsapp_notification(cmobile, f"abolii_{event_type.lower()}", short_msg, [cname, order_no, track])
+        conn.execute(
+            "INSERT INTO notification_logs (order_no, channel, event_type, recipient, status, detail, created_at) VALUES (?, 'WHATSAPP', ?, ?, ?, ?, ?)",
+            (order_no, event_type, cmobile, w_stat, w_det, ts),
+        )
+        logs.append({"channel": "WHATSAPP", "status": w_stat, "detail": w_det})
+
+    return logs
 
 
 class AboliiHandler(http.server.SimpleHTTPRequestHandler):
@@ -730,34 +987,135 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-    def _read_json(self) -> dict:
-        length = int(self.headers.get("Content-Length", "0") or 0)
+    def _client_ip(self) -> str:
+        fwd = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        return fwd or (self.client_address[0] if self.client_address else "127.0.0.1")
+
+    def _is_https_request(self) -> bool:
+        proto = self.headers.get("X-Forwarded-Proto", "").strip().lower()
+        return FORCE_HTTPS or proto == "https"
+
+    def _read_cookie(self, name: str) -> str | None:
+        cookie_hdr = self.headers.get("Cookie", "")
+        if not cookie_hdr:
+            return None
+        c = http.cookies.SimpleCookie()
+        try:
+            c.load(cookie_hdr)
+        except Exception:
+            return None
+        morsel = c.get(name)
+        return morsel.value if morsel else None
+
+    def _get_or_create_csrf_token(self) -> str:
+        cached = getattr(self, "_csrf_token_cache", None)
+        if cached:
+            return cached
+        existing = self._read_cookie("abolii_csrf")
+        if existing and verify_signed_token(existing):
+            self._csrf_token_cache = existing
+            return existing
+        fresh = sign_token(secrets.token_hex(16))
+        self._csrf_token_cache = fresh
+        return fresh
+
+    def _build_csrf_cookie(self, tok: str) -> str:
+        sec = "; Secure" if self._is_https_request() else ""
+        return f"abolii_csrf={tok}; Path=/; SameSite=Lax; Max-Age=1209600{sec}"
+
+    def _drain_body(self) -> None:
+        try:
+            length = min(int(self.headers.get("Content-Length", "0") or 0), 1024 * 1024)
+            if length > 0:
+                self.rfile.read(length)
+        except Exception:
+            pass
+
+    def _verify_csrf(self) -> bool:
+        # 1. Same-origin check when Origin or Referer is supplied
+        host = (self.headers.get("Host") or "").strip().lower()
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and origin != "null" and host:
+            parsed_orig = urllib.parse.urlparse(origin)
+            if parsed_orig.netloc.lower() != host:
+                self._drain_body()
+                self._send_json(403, {"error": "Cross-origin request blocked by CSRF protection."})
+                return False
+        elif not origin:
+            ref = (self.headers.get("Referer") or "").strip()
+            if ref and host:
+                parsed_ref = urllib.parse.urlparse(ref)
+                if parsed_ref.netloc and parsed_ref.netloc.lower() != host:
+                    self._drain_body()
+                    self._send_json(403, {"error": "Cross-origin referer blocked by CSRF protection."})
+                    return False
+
+        # 2. Double-submit signed token verification
+        cookie_tok = self._read_cookie("abolii_csrf") or ""
+        hdr_tok = (self.headers.get("X-CSRF-Token") or "").strip()
+        if not cookie_tok or not hdr_tok or not verify_signed_token(cookie_tok) or not hmac.compare_digest(cookie_tok, hdr_tok):
+            self._drain_body()
+            self._send_json(403, {"error": "Missing or invalid CSRF security token. Please refresh the page."})
+            return False
+        return True
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com data:; "
+            "img-src 'self' data: blob: https://aboliisarees.com; "
+            "media-src 'self' blob:; "
+            "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; "
+            "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
+            "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+        )
+        if self._is_https_request():
+            self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        if self.command == "GET":
+            parsed_path = urllib.parse.urlparse(self.path).path
+            if parsed_path in ("/", "/index.html") or parsed_path.endswith(".html") or parsed_path in ("/api/csrf-token", "/api/storefront/bootstrap", "/api/auth/me"):
+                existing_csrf = self._read_cookie("abolii_csrf")
+                if not (existing_csrf and verify_signed_token(existing_csrf)):
+                    tok = self._get_or_create_csrf_token()
+                    self.send_header("Set-Cookie", self._build_csrf_cookie(tok))
+        super().end_headers()
+
+    def _read_raw_body(self) -> bytes:
+        length = min(int(self.headers.get("Content-Length", "0") or 0), 2 * 1024 * 1024)
         if length <= 0:
-            return {}
-        raw = self.rfile.read(length).decode("utf-8", errors="ignore")
+            return b""
+        return self.rfile.read(length)
+
+    def _read_json(self) -> dict:
+        raw = self._read_raw_body().decode("utf-8", errors="ignore")
         return json.loads(raw) if raw.strip() else {}
 
-    def _send_json(self, status: int, payload: dict, set_cookie: str | None = None) -> None:
+    def _send_json(self, status: int, payload: dict, set_cookie: str | None = None, extra_headers: dict[str, str] | None = None) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
         if set_cookie is not None:
             self.send_header("Set-Cookie", set_cookie)
         self.end_headers()
         self.wfile.write(body)
 
     def _get_current_user(self) -> sqlite3.Row | None:
-        cookie_hdr = self.headers.get("Cookie", "")
-        if not cookie_hdr:
+        raw_cookie = self._read_cookie("abolii_session")
+        if not raw_cookie:
             return None
-        c = http.cookies.SimpleCookie()
-        c.load(cookie_hdr)
-        morsel = c.get("abolii_session")
-        if not morsel:
-            return None
-        raw_token = verify_signed_token(morsel.value)
+        raw_token = verify_signed_token(raw_cookie)
         if not raw_token:
             return None
         with get_db() as conn:
@@ -786,20 +1144,18 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
         with get_db() as conn:
             conn.execute("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)", (raw_token, user_id, expires))
         signed = sign_token(raw_token)
-        return f"abolii_session={signed}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600"
+        sec = "; Secure" if self._is_https_request() else ""
+        return f"abolii_session={signed}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600{sec}"
 
     def _clear_session_cookie(self) -> str:
-        cookie_hdr = self.headers.get("Cookie", "")
-        if cookie_hdr:
-            c = http.cookies.SimpleCookie()
-            c.load(cookie_hdr)
-            morsel = c.get("abolii_session")
-            if morsel:
-                raw_token = verify_signed_token(morsel.value)
-                if raw_token:
-                    with get_db() as conn:
-                        conn.execute("DELETE FROM sessions WHERE token = ?", (raw_token,))
-        return "abolii_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+        raw_cookie = self._read_cookie("abolii_session")
+        if raw_cookie:
+            raw_token = verify_signed_token(raw_cookie)
+            if raw_token:
+                with get_db() as conn:
+                    conn.execute("DELETE FROM sessions WHERE token = ?", (raw_token,))
+        sec = "; Secure" if self._is_https_request() else ""
+        return f"abolii_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{sec}"
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -810,9 +1166,39 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
 
         path = parsed.path
 
+        if path == "/api/csrf-token":
+            tok = self._get_or_create_csrf_token()
+            return self._send_json(200, {"csrfToken": tok})
+
+        # Public Pincode Serviceability & Courier Rate Check via Shiprocket
+        if path == "/api/shipping/serviceability":
+            qs = urllib.parse.parse_qs(parsed.query)
+            pin = str((qs.get("pincode") or [""])[0]).strip()
+            if not valid_pincode(pin):
+                return self._send_json(400, {"error": "Please enter a valid 6-digit Indian PIN code."})
+            try:
+                weight = float((qs.get("weight") or ["0.85"])[0])
+            except (TypeError, ValueError):
+                weight = 0.85
+            cod = str((qs.get("cod") or ["0"])[0]).strip() in ("1", "true", "yes")
+            res_data, sr_err, status_code = integrations.shiprocket_check_serviceability(pin, weight_kg=weight, cod=cod)
+            if sr_err or not res_data:
+                return self._send_json(
+                    status_code,
+                    {
+                        "configured": integrations.get_shiprocket_config()["configured"],
+                        "serviceable": None,
+                        "pincode": pin,
+                        "error": sr_err or "Courier serviceability unavailable.",
+                    },
+                )
+            return self._send_json(200, {**res_data, "configured": True})
+
         # Public Storefront Bootstrap (ZERO PII/Customer/Order Data)
         if path == "/api/storefront/bootstrap":
+            tok = self._get_or_create_csrf_token()
             with get_db() as conn:
+                expire_stale_pending_orders(conn)
                 products = [format_product_row(r) for r in conn.execute("SELECT * FROM products WHERE is_active = 1 ORDER BY is_new DESC, bestseller DESC, rowid ASC").fetchall()]
                 cats = [dict(r) for r in conn.execute("SELECT * FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, title ASC").fetchall()]
                 coupons = [dict(r) for r in conn.execute("SELECT code, label, discount_type, value, max_discount, min_subtotal FROM coupons WHERE is_active = 1").fetchall()]
@@ -823,6 +1209,8 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             return self._send_json(
                 200,
                 {
+                    "csrfToken": tok,
+                    "paymentGatewayConfigured": is_razorpay_configured(),
                     "products": products,
                     "categories": cats,
                     "coupons": coupons,
@@ -836,8 +1224,9 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
         user = self._get_current_user()
 
         if path == "/api/auth/me":
+            tok = self._get_or_create_csrf_token()
             if not user:
-                return self._send_json(200, {"authenticated": False, "user": None, "addresses": [], "orders": []})
+                return self._send_json(200, {"authenticated": False, "csrfToken": tok, "user": None, "addresses": [], "orders": []})
             with get_db() as conn:
                 addrs = [dict(r) for r in conn.execute("SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, id DESC", (user["id"],)).fetchall()]
                 orders = [format_order_row(r) for r in conn.execute("SELECT * FROM orders WHERE user_id = ? OR LOWER(customer_email) = LOWER(?) ORDER BY id DESC", (user["id"], user["email"])).fetchall()]
@@ -845,6 +1234,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                 200,
                 {
                     "authenticated": True,
+                    "csrfToken": tok,
                     "user": {"id": user["id"], "name": user["name"], "email": user["email"], "mobile": user["mobile"], "role": user["role"]},
                     "addresses": addrs,
                     "orders": orders,
@@ -983,6 +1373,67 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     enquiries = [dict(r) for r in conn.execute("SELECT * FROM enquiries ORDER BY id DESC").fetchall()]
                 return self._send_json(200, {"faqs": faqs, "contentBlocks": blocks, "enquiries": enquiries})
 
+            if path == "/api/admin/integrations/status":
+                rzp = integrations.get_razorpay_config()
+                sr = integrations.get_shiprocket_config()
+                msg = integrations.get_messaging_config()
+                with get_db() as conn:
+                    logs = [dict(r) for r in conn.execute("SELECT * FROM notification_logs ORDER BY id DESC LIMIT 30").fetchall()]
+                return self._send_json(
+                    200,
+                    {
+                        "razorpay": {
+                            "configured": rzp["configured"],
+                            "mode": rzp["mode"],
+                            "liveApproved": rzp["live_approved"],
+                            "webhookSecretConfigured": bool(rzp["webhook_secret"]),
+                            "keyPrefix": (rzp["key_id"][:12] + "...") if rzp["key_id"] else "",
+                        },
+                        "shiprocket": {
+                            "configured": sr["configured"],
+                            "pickupLocation": sr["pickup_location"],
+                            "pickupPincode": sr["pickup_pincode"],
+                            "webhookConfigured": sr["webhook_configured"],
+                        },
+                        "messaging": {
+                            "emailConfigured": msg["email_configured"],
+                            "smtpHost": msg["smtp_host"],
+                            "smsConfigured": msg["sms_configured"],
+                            "smsProvider": msg["sms_provider"],
+                            "whatsappConfigured": msg["whatsapp_configured"],
+                            "whatsappProvider": msg["whatsapp_provider"],
+                        },
+                        "notificationLogs": logs,
+                    },
+                )
+
+            if path.startswith("/api/admin/orders/") and path.endswith("/shiprocket/track"):
+                order_no = urllib.parse.unquote(path[len("/api/admin/orders/") : -len("/shiprocket/track")]).strip()
+                with get_db() as conn:
+                    row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "Order not found."})
+                awb = (row["awb_code"] or row["tracking_code"] or "").strip()
+                if not awb or awb.startswith("TRK-ABL-"):
+                    return self._send_json(400, {"error": "Assign a Shiprocket AWB before fetching live courier tracking."})
+                trk, sr_err, sc = integrations.shiprocket_track_awb(awb)
+                if sr_err or not trk:
+                    return self._send_json(sc, {"error": sr_err or "Unable to fetch Shiprocket tracking."})
+                td = trk.get("tracking_data") or {}
+                cur_status = ""
+                if td.get("shipment_track") and isinstance(td["shipment_track"], list):
+                    cur_status = str(td["shipment_track"][0].get("current_status") or "")
+                mapped = integrations.map_shiprocket_status_to_order(cur_status) if cur_status else row["order_status"]
+                if cur_status and mapped in ORDER_STATUSES:
+                    with get_db() as conn:
+                        if mapped == "Cancelled":
+                            restore_order_stock(conn, order_no)
+                        conn.execute(
+                            "UPDATE orders SET order_status = ?, updated_at = ? WHERE order_no = ?",
+                            (mapped, now_iso(), order_no),
+                        )
+                return self._send_json(200, {"orderNo": order_no, "awb": awb, "courierStatus": cur_status, "mappedOrderStatus": mapped, "tracking": trk})
+
             if path == "/api/admin/reports":
                 with get_db() as conn:
                     all_orders = [format_order_row(r) for r in conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()]
@@ -1018,10 +1469,184 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             return self._send_json(404, {"error": "Not found."})
 
         path = parsed.path
+
+        # ==================== OFFICIAL PAYMENT & COURIER WEBHOOKS ====================
+        # Webhooks use cryptographic HMAC/token authentication rather than browser CSRF tokens.
+        if path == "/api/webhooks/razorpay":
+            raw_body = self._read_raw_body()
+            sig_hdr = self.headers.get("X-Razorpay-Signature", "")
+            cfg = integrations.get_razorpay_config()
+            if not cfg["webhook_secret"]:
+                return self._send_json(503, {"error": "RAZORPAY_WEBHOOK_SECRET is not configured."})
+            ok, err = integrations.razorpay_verify_webhook_signature(raw_body, sig_hdr)
+            if not ok:
+                return self._send_json(401, {"error": err or "Invalid webhook signature."})
+            try:
+                evt = json.loads(raw_body.decode("utf-8", errors="ignore")) if raw_body.strip() else {}
+            except Exception:
+                return self._send_json(400, {"error": "Invalid webhook JSON."})
+
+            event_type = str(evt.get("event") or "").strip()
+            evt_id = (self.headers.get("X-Razorpay-Event-Id") or "").strip() or hashlib.sha256(raw_body).hexdigest()
+            event_key = f"razorpay:{evt_id}"
+
+            pay_ent = (((evt.get("payload") or {}).get("payment") or {}).get("entity")) or {}
+            ord_ent = (((evt.get("payload") or {}).get("order") or {}).get("entity")) or {}
+            ref_ent = (((evt.get("payload") or {}).get("refund") or {}).get("entity")) or {}
+            rzp_order_id = str(pay_ent.get("order_id") or ord_ent.get("id") or "").strip()
+            rzp_payment_id = str(pay_ent.get("id") or ref_ent.get("payment_id") or "").strip()
+            notes_order_no = str((pay_ent.get("notes") or ord_ent.get("notes") or {}).get("orderNo") or "").strip()
+
+            with get_db() as conn:
+                if conn.execute("SELECT event_key FROM webhook_events WHERE event_key = ?", (event_key,)).fetchone():
+                    return self._send_json(200, {"ok": True, "duplicate": True})
+
+                row = None
+                if rzp_order_id:
+                    row = conn.execute("SELECT * FROM orders WHERE razorpay_order_id = ?", (rzp_order_id,)).fetchone()
+                if not row and notes_order_no:
+                    row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (notes_order_no,)).fetchone()
+                if not row and rzp_payment_id:
+                    row = conn.execute("SELECT * FROM orders WHERE razorpay_payment_id = ?", (rzp_payment_id,)).fetchone()
+
+                ts = now_iso()
+                conn.execute(
+                    "INSERT INTO webhook_events (event_key, provider, event_type, payload_json, processed_at) VALUES (?, 'razorpay', ?, ?, ?)",
+                    (event_key, event_type, raw_body.decode("utf-8", errors="ignore")[:10000], ts),
+                )
+                if not row:
+                    return self._send_json(200, {"ok": True, "ignored": "Order reference not found locally."})
+
+                ono = row["order_no"]
+                if event_type in ("payment.captured", "order.paid"):
+                    if row["payment_status"] != "PAID":
+                        stk_ok, _ = decrement_order_stock(conn, row["items_json"], ono)
+                        if not stk_ok:
+                            conn.execute(
+                                "UPDATE orders SET payment_status = 'REFUND_PENDING', order_status = 'Cancelled', cancel_reason = 'Insufficient stock during webhook capture', updated_at = ? WHERE order_no = ?",
+                                (ts, ono),
+                            )
+                            upd = conn.execute("SELECT * FROM orders WHERE order_no = ?", (ono,)).fetchone()
+                            dispatch_order_notifications(conn, upd, "REFUND_UPDATED")
+                            return self._send_json(200, {"ok": True, "orderNo": ono, "status": "Cancelled"})
+                        conn.execute(
+                            "UPDATE orders SET payment_status = 'PAID', order_status = 'Placed', razorpay_payment_id = ?, updated_at = ? WHERE order_no = ?",
+                            (rzp_payment_id or row["razorpay_payment_id"], ts, ono),
+                        )
+                        upd = conn.execute("SELECT * FROM orders WHERE order_no = ?", (ono,)).fetchone()
+                        dispatch_order_notifications(conn, upd, "PAYMENT_CONFIRMED")
+                        dispatch_order_notifications(conn, upd, "ORDER_CONFIRMED")
+                elif event_type == "payment.failed":
+                    if row["payment_status"] != "PAID":
+                        conn.execute(
+                            "UPDATE orders SET payment_status = 'FAILED', order_status = 'Payment Failed', updated_at = ? WHERE order_no = ?",
+                            (ts, ono),
+                        )
+                        restore_order_stock(conn, ono)
+                        upd = conn.execute("SELECT * FROM orders WHERE order_no = ?", (ono,)).fetchone()
+                        dispatch_order_notifications(conn, upd, "PAYMENT_FAILED")
+                elif event_type in ("refund.processed", "refund.created"):
+                    new_ps = "REFUNDED" if event_type == "refund.processed" else "REFUND_PENDING"
+                    conn.execute("UPDATE orders SET payment_status = ?, updated_at = ? WHERE order_no = ?", (new_ps, ts, ono))
+                    upd = conn.execute("SELECT * FROM orders WHERE order_no = ?", (ono,)).fetchone()
+                    dispatch_order_notifications(conn, upd, "REFUND_UPDATED")
+            return self._send_json(200, {"ok": True, "event": event_type})
+
+        if path == "/api/webhooks/shiprocket":
+            raw_body = self._read_raw_body()
+            sr_cfg = integrations.get_shiprocket_config()
+            if not sr_cfg["webhook_configured"]:
+                return self._send_json(503, {"error": "SHIPROCKET_WEBHOOK_TOKEN is not configured."})
+            ok, err = integrations.shiprocket_verify_webhook(self.headers.get("X-Api-Key", ""))
+            if not ok:
+                return self._send_json(401, {"error": err or "Invalid Shiprocket webhook token."})
+            try:
+                evt = json.loads(raw_body.decode("utf-8", errors="ignore")) if raw_body.strip() else {}
+            except Exception:
+                return self._send_json(400, {"error": "Invalid webhook JSON."})
+
+            awb = str(evt.get("awb") or "").strip()
+            sr_status = str(evt.get("current_status") or evt.get("shipment_status") or "").strip()
+            sr_order_no = str(evt.get("order_id") or "").strip()
+            sr_ship_id = str(evt.get("shipment_id") or "").strip()
+            courier_name = str(evt.get("courier_name") or "").strip()
+            event_key = f"shiprocket:{hashlib.sha256(raw_body).hexdigest()}"
+
+            with get_db() as conn:
+                if conn.execute("SELECT event_key FROM webhook_events WHERE event_key = ?", (event_key,)).fetchone():
+                    return self._send_json(200, {"ok": True, "duplicate": True})
+                ts = now_iso()
+                conn.execute(
+                    "INSERT INTO webhook_events (event_key, provider, event_type, payload_json, processed_at) VALUES (?, 'shiprocket', ?, ?, ?)",
+                    (event_key, sr_status or "update", raw_body.decode("utf-8", errors="ignore")[:10000], ts),
+                )
+                row = None
+                if sr_order_no:
+                    row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (sr_order_no,)).fetchone()
+                if not row and awb:
+                    row = conn.execute("SELECT * FROM orders WHERE awb_code = ? OR tracking_code = ?", (awb, awb)).fetchone()
+                if not row and sr_ship_id:
+                    row = conn.execute("SELECT * FROM orders WHERE shiprocket_shipment_id = ?", (sr_ship_id,)).fetchone()
+                if not row:
+                    return self._send_json(200, {"ok": True, "ignored": "Order reference not found locally."})
+
+                ono = row["order_no"]
+                mapped = integrations.map_shiprocket_status_to_order(sr_status)
+                if mapped == "Cancelled":
+                    restore_order_stock(conn, ono)
+                conn.execute(
+                    """
+                    UPDATE orders
+                    SET order_status = ?, awb_code = COALESCE(NULLIF(?, ''), awb_code),
+                        tracking_code = COALESCE(NULLIF(?, ''), tracking_code),
+                        courier_partner = COALESCE(NULLIF(?, ''), courier_partner),
+                        updated_at = ?
+                    WHERE order_no = ?
+                    """,
+                    (mapped, awb, awb, courier_name, ts, ono),
+                )
+                upd = conn.execute("SELECT * FROM orders WHERE order_no = ?", (ono,)).fetchone()
+                if mapped == "Shipped":
+                    dispatch_order_notifications(conn, upd, "ORDER_DISPATCHED")
+                elif mapped == "Out for Delivery":
+                    dispatch_order_notifications(conn, upd, "SHIPMENT_TRACKING")
+                elif mapped == "Delivered":
+                    dispatch_order_notifications(conn, upd, "ORDER_DELIVERED")
+                elif mapped == "Cancelled":
+                    dispatch_order_notifications(conn, upd, "ORDER_CANCELLED")
+            return self._send_json(200, {"ok": True, "mappedStatus": mapped})
+
+        if not self._verify_csrf():
+            return
+
+        ip = self._client_ip()
         try:
             data = self._read_json()
         except Exception:
             return self._send_json(400, {"error": "Invalid JSON body."})
+
+        # Rate-limit authentication & sensitive lookup endpoints
+        if path in ("/api/auth/login", "/api/admin/login"):
+            retry_after = is_rate_limited(ip, path, limit=5, window_seconds=120)
+            if retry_after > 0:
+                return self._send_json(
+                    429,
+                    {"error": f"Too many failed login attempts. Please retry after {retry_after} seconds."},
+                    extra_headers={"Retry-After": str(retry_after)},
+                )
+        elif path in ("/api/auth/register", "/api/account/password", "/api/orders/track"):
+            retry_after = is_rate_limited(ip, path, limit=10, window_seconds=120)
+            if retry_after > 0:
+                return self._send_json(
+                    429,
+                    {"error": f"Too many requests. Please retry after {retry_after} seconds."},
+                    extra_headers={"Retry-After": str(retry_after)},
+                )
+            record_rate_hit(ip, path, window_seconds=120)
+
+        # Disabled legacy insecure test gateway signing endpoint
+        if path == "/api/checkout/test-gateway-sign":
+            return self._send_json(403, {"error": "Test payment signing endpoint is disabled for security."})
 
         # Public Order Tracking with Strict Ownership Verification
         if path == "/api/orders/track":
@@ -1032,6 +1657,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             contact_email = contact.lower()
             contact_mobile = normalize_mobile(contact)
             with get_db() as conn:
+                expire_stale_pending_orders(conn)
                 row = conn.execute("SELECT * FROM orders WHERE UPPER(order_no) = ?", (order_no,)).fetchone()
                 blocks = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM content_blocks WHERE key LIKE 'support_%'").fetchall()}
             if not row:
@@ -1081,7 +1707,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                 )
             return self._send_json(201, {"enquiryNo": enq_no, "message": "Thank you. Your enquiry has been recorded and our Atelier Concierge will respond within 24 hours."})
 
-        # Public Saree Review Submission
+        # Public Saree Review Submission (Requires Admin Moderation)
         if path == "/api/reviews":
             pid = str(data.get("productId") or "").strip()
             author = str(data.get("author") or "").strip()
@@ -1096,12 +1722,21 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                 return self._send_json(400, {"error": "Please complete rating, name, review title, and feedback."})
             ts = now_iso()
             with get_db() as conn:
+                if pid != "all" and not conn.execute("SELECT id FROM products WHERE id = ?", (pid,)).fetchone():
+                    return self._send_json(400, {"error": "Cannot submit review for an unknown product."})
                 cur = conn.execute(
-                    "INSERT INTO reviews (product_id, author, city, rating, title, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'APPROVED', ?)",
+                    "INSERT INTO reviews (product_id, author, city, rating, title, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)",
                     (pid, author, city, rating, title, body, ts),
                 )
                 row = dict(conn.execute("SELECT * FROM reviews WHERE id = ?", (cur.lastrowid,)).fetchone())
-            return self._send_json(201, {"review": row})
+            return self._send_json(
+                201,
+                {
+                    "review": row,
+                    "pendingModeration": True,
+                    "message": "Thank you. Your review has been submitted and will be published once approved by ABOLII Atelier.",
+                },
+            )
 
         # Customer Auth Routes
         if path == "/api/auth/register":
@@ -1136,11 +1771,14 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             email = str(data.get("email") or "").strip().lower()
             password = str(data.get("password") or "")
             if not valid_email(email) or not password:
+                record_rate_hit(ip, path, window_seconds=120)
                 return self._send_json(400, {"error": "Email and password are required."})
             with get_db() as conn:
                 user_row = conn.execute("SELECT * FROM users WHERE LOWER(email) = ?", (email,)).fetchone()
             if not user_row or not verify_password(password, user_row["password_hash"], user_row["password_salt"]):
+                record_rate_hit(ip, path, window_seconds=120)
                 return self._send_json(401, {"error": "Invalid email or password."})
+            clear_rate_hits(ip, path)
             cookie = self._issue_session_cookie(user_row["id"])
             return self._send_json(
                 200,
@@ -1152,13 +1790,17 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             email = str(data.get("email") or "").strip().lower()
             password = str(data.get("password") or "")
             if not valid_email(email) or not password:
+                record_rate_hit(ip, path, window_seconds=120)
                 return self._send_json(400, {"error": "Admin email and password are required."})
             with get_db() as conn:
                 user_row = conn.execute("SELECT * FROM users WHERE LOWER(email) = ?", (email,)).fetchone()
             if not user_row or not verify_password(password, user_row["password_hash"], user_row["password_salt"]):
+                record_rate_hit(ip, path, window_seconds=120)
                 return self._send_json(401, {"error": "Invalid administrator credentials."})
             if str(user_row["role"]).lower() != "admin":
+                record_rate_hit(ip, path, window_seconds=120)
                 return self._send_json(403, {"error": "Access denied: this account does not have administrator privileges."})
+            clear_rate_hits(ip, path)
             cookie = self._issue_session_cookie(user_row["id"])
             return self._send_json(
                 200,
@@ -1266,8 +1908,8 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                             shipping_address_json, billing_address_json, delivery_option, items_json,
                             subtotal, coupon_code, coupon_discount, shipping_charge, final_total,
                             payment_method, payment_status, order_status, tracking_code, courier_partner,
-                            created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COD', 'COD_PENDING', 'Placed', ?, ?, ?, ?)
+                            stock_deducted, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COD', 'COD_PENDING', 'Placed', ?, ?, 0, ?, ?)
                         """,
                         (
                             order_no,
@@ -1290,11 +1932,24 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                             ts,
                         ),
                     )
-                    decrement_order_stock(conn, items_dump)
+                    ok, stk_err = decrement_order_stock(conn, items_dump, order_no)
+                    if not ok:
+                        conn.execute("DELETE FROM orders WHERE order_no = ?", (order_no,))
+                        return self._send_json(400, {"error": stk_err or "Insufficient stock for one or more sarees."})
                     row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    dispatch_order_notifications(conn, row, "ORDER_CONFIRMED")
                     return self._send_json(201, {"requiresPayment": False, "order": format_order_row(row)})
 
-                rzp_order_id = create_razorpay_order_test(totals["final_total"] * 100, order_no)
+                rzp_order_id, gw_err = create_razorpay_order_official(totals["final_total"] * 100, order_no)
+                if gw_err or not rzp_order_id:
+                    return self._send_json(
+                        503,
+                        {
+                            "error": gw_err or "Online payment gateway is unavailable until Razorpay merchant onboarding is configured. Please select Cash on Delivery (up to ₹50,000).",
+                            "paymentGatewayConfigured": False,
+                        },
+                    )
+
                 conn.execute(
                     """
                     INSERT INTO orders (
@@ -1302,8 +1957,8 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                         shipping_address_json, billing_address_json, delivery_option, items_json,
                         subtotal, coupon_code, coupon_discount, shipping_charge, final_total,
                         payment_method, payment_status, order_status, tracking_code, courier_partner,
-                        razorpay_order_id, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'Payment Pending', ?, ?, ?, ?, ?)
+                        razorpay_order_id, stock_deducted, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'Payment Pending', ?, ?, ?, 0, ?, ?)
                     """,
                     (
                         order_no,
@@ -1336,30 +1991,9 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     "amountPaise": totals["final_total"] * 100,
                     "finalTotal": totals["final_total"],
                     "currency": "INR",
-                    "razorpayKeyId": RAZORPAY_KEY_ID,
+                    "razorpayKeyId": RAZORPAY_KEY_ID or integrations.get_razorpay_config()["key_id"],
                     "razorpayOrderId": rzp_order_id,
                     "paymentMethod": pay_method,
-                    "testMode": True,
-                },
-            )
-
-        if path == "/api/checkout/test-gateway-sign":
-            order_no = str(data.get("orderNo") or "")
-            rzp_order_id = str(data.get("razorpayOrderId") or "")
-            outcome = str(data.get("outcome") or "success")
-            if outcome != "success":
-                return self._send_json(200, {"status": "failed"})
-            rzp_payment_id = "pay_rzp_" + secrets.token_hex(7)
-            msg = f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8")
-            sig = hmac.new(RAZORPAY_KEY_SECRET.encode("utf-8"), msg, hashlib.sha256).hexdigest()
-            return self._send_json(
-                200,
-                {
-                    "status": "success",
-                    "orderNo": order_no,
-                    "razorpay_order_id": rzp_order_id,
-                    "razorpay_payment_id": rzp_payment_id,
-                    "razorpay_signature": sig,
                 },
             )
 
@@ -1371,22 +2005,38 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             outcome = str(data.get("outcome") or "success").strip()
 
             with get_db() as conn:
+                expire_stale_pending_orders(conn)
                 row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
                 if not row:
                     return self._send_json(404, {"error": "Pending order not found."})
+
+                cur_norm = normalize_status(row["order_status"])
+                if cur_norm in ("Cancelled", "Payment Failed"):
+                    restore_order_stock(conn, order_no)
+                    return self._send_json(400, {"verified": False, "error": f"Order {order_no} has expired or was cancelled ({cur_norm}). Your bag remains intact."})
+
+                if row["payment_status"] == "PAID":
+                    return self._send_json(200, {"verified": True, "order": format_order_row(row)})
 
                 if outcome != "success" or not rzp_payment_id or not rzp_sig:
                     conn.execute(
                         "UPDATE orders SET payment_status = 'FAILED', order_status = 'Payment Failed', updated_at = ? WHERE order_no = ?",
                         (now_iso(), order_no),
                     )
+                    restore_order_stock(conn, order_no)
+                    fail_row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    dispatch_order_notifications(conn, fail_row, "PAYMENT_FAILED")
                     return self._send_json(400, {"verified": False, "error": "Payment was not completed or cancelled. Your Shopping Bag remains intact."})
 
-                if row["razorpay_order_id"] != rzp_order_id:
+                active_rzp_secret = RAZORPAY_KEY_SECRET or integrations.get_razorpay_config()["key_secret"]
+                if not active_rzp_secret:
+                    return self._send_json(503, {"verified": False, "error": "Payment gateway secret is not configured on the server."})
+
+                if not row["razorpay_order_id"] or row["razorpay_order_id"] != rzp_order_id:
                     return self._send_json(400, {"verified": False, "error": "Razorpay order mismatch detected."})
 
                 expected_sig = hmac.new(
-                    RAZORPAY_KEY_SECRET.encode("utf-8"),
+                    active_rzp_secret.encode("utf-8"),
                     f"{rzp_order_id}|{rzp_payment_id}".encode("utf-8"),
                     hashlib.sha256,
                 ).hexdigest()
@@ -1396,9 +2046,21 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                         "UPDATE orders SET payment_status = 'FAILED', order_status = 'Payment Failed', updated_at = ? WHERE order_no = ?",
                         (now_iso(), order_no),
                     )
+                    restore_order_stock(conn, order_no)
+                    fail_row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    dispatch_order_notifications(conn, fail_row, "PAYMENT_FAILED")
                     return self._send_json(400, {"verified": False, "error": "Backend payment signature verification failed."})
 
-                already_paid = row["payment_status"] == "PAID"
+                ok, stk_err = decrement_order_stock(conn, row["items_json"], order_no)
+                if not ok:
+                    conn.execute(
+                        "UPDATE orders SET payment_status = 'REFUND_PENDING', order_status = 'Cancelled', cancel_reason = ?, updated_at = ? WHERE order_no = ?",
+                        ("Out of stock at payment completion", now_iso(), order_no),
+                    )
+                    ref_row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    dispatch_order_notifications(conn, ref_row, "REFUND_UPDATED")
+                    return self._send_json(409, {"verified": False, "error": stk_err or "Insufficient inventory; refund initiated."})
+
                 conn.execute(
                     """
                     UPDATE orders
@@ -1408,9 +2070,9 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     """,
                     (rzp_payment_id, rzp_sig, now_iso(), order_no),
                 )
-                if not already_paid:
-                    decrement_order_stock(conn, row["items_json"])
                 updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                dispatch_order_notifications(conn, updated, "PAYMENT_CONFIRMED")
+                dispatch_order_notifications(conn, updated, "ORDER_CONFIRMED")
             return self._send_json(200, {"verified": True, "order": format_order_row(updated)})
 
         if path.startswith("/api/orders/") and path.endswith("/cancel"):
@@ -1423,7 +2085,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                 if not row or (user["role"] != "admin" and row["user_id"] != user["id"] and row["customer_email"].lower() != user["email"].lower()):
                     return self._send_json(404, {"error": "Order not found."})
                 norm = normalize_status(row["order_status"])
-                if norm in ("Delivered", "Cancelled", "Cancel Requested"):
+                if norm in ("Delivered", "Cancelled", "Cancel Requested", "Payment Failed", "Return Requested", "Exchange Requested"):
                     return self._send_json(400, {"error": f"Order cannot be cancelled in '{norm}' status."})
                 new_pay_status = "REFUND_PENDING" if row["payment_status"] == "PAID" else row["payment_status"]
                 conn.execute(
@@ -1431,6 +2093,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     (new_pay_status, reason, now_iso(), order_no),
                 )
                 updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                dispatch_order_notifications(conn, updated, "ORDER_CANCELLED")
             return self._send_json(200, {"order": format_order_row(updated)})
 
         if path.startswith("/api/orders/") and path.endswith("/return"):
@@ -1579,6 +2242,81 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     row = dict(conn.execute("SELECT * FROM coupons WHERE code = ?", (code,)).fetchone())
                 return self._send_json(201, {"coupon": row})
 
+            if path.startswith("/api/admin/orders/") and "/shiprocket/" in path:
+                parts = path[len("/api/admin/orders/") :].split("/shiprocket/", 1)
+                order_no = urllib.parse.unquote(parts[0]).strip()
+                action = parts[1].strip()
+                with get_db() as conn:
+                    row = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                if not row:
+                    return self._send_json(404, {"error": "Order not found."})
+                ord_obj = format_order_row(row)
+
+                if action == "create":
+                    sr_res, sr_err, sc = integrations.shiprocket_create_adhoc_order(ord_obj)
+                    if sr_err or not sr_res:
+                        return self._send_json(sc, {"error": sr_err or "Unable to create Shiprocket order."})
+                    sr_oid = str(sr_res.get("order_id") or "")
+                    sr_sid = str(sr_res.get("shipment_id") or "")
+                    with get_db() as conn:
+                        conn.execute(
+                            "UPDATE orders SET shiprocket_order_id = ?, shiprocket_shipment_id = ?, order_status = 'Processing', updated_at = ? WHERE order_no = ?",
+                            (sr_oid, sr_sid, now_iso(), order_no),
+                        )
+                        updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    return self._send_json(200, {"order": format_order_row(updated), "shiprocket": sr_res})
+
+                if action == "assign-awb":
+                    sid = str(data.get("shipmentId") or ord_obj.get("shiprocketShipmentId") or "").strip()
+                    if not sid:
+                        return self._send_json(400, {"error": "Create Shiprocket shipment first before assigning AWB."})
+                    cid = data.get("courierId")
+                    sr_res, sr_err, sc = integrations.shiprocket_assign_awb(sid, int(cid) if cid else None)
+                    if sr_err or not sr_res:
+                        return self._send_json(sc, {"error": sr_err or "Unable to assign AWB."})
+                    awb_data = ((sr_res.get("response") or {}).get("data")) or {}
+                    awb_code = str(awb_data.get("awb_code") or sr_res.get("awb_code") or "").strip()
+                    courier_name = str(awb_data.get("courier_name") or ord_obj.get("courierPartner") or "").strip()
+                    turl = f"https://shiprocket.co/tracking/{urllib.parse.quote(awb_code)}" if awb_code else ord_obj.get("trackingUrl", "")
+                    with get_db() as conn:
+                        conn.execute(
+                            "UPDATE orders SET awb_code = ?, tracking_code = COALESCE(NULLIF(?, ''), tracking_code), courier_partner = ?, tracking_url = ?, order_status = 'Processing', updated_at = ? WHERE order_no = ?",
+                            (awb_code, awb_code, courier_name, turl, now_iso(), order_no),
+                        )
+                        updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                        dispatch_order_notifications(conn, updated, "SHIPMENT_TRACKING")
+                    return self._send_json(200, {"order": format_order_row(updated), "shiprocket": sr_res})
+
+                if action == "label":
+                    sid = str(data.get("shipmentId") or ord_obj.get("shiprocketShipmentId") or "").strip()
+                    if not sid:
+                        return self._send_json(400, {"error": "Create Shiprocket shipment first before generating label."})
+                    sr_res, sr_err, sc = integrations.shiprocket_generate_label(sid)
+                    if sr_err or not sr_res:
+                        return self._send_json(sc, {"error": sr_err or "Unable to generate shipping label."})
+                    lbl_url = str(sr_res.get("label_url") or "").strip()
+                    with get_db() as conn:
+                        conn.execute("UPDATE orders SET label_url = ?, updated_at = ? WHERE order_no = ?", (lbl_url, now_iso(), order_no))
+                        updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    return self._send_json(200, {"order": format_order_row(updated), "shiprocket": sr_res})
+
+                if action == "pickup":
+                    sid = str(data.get("shipmentId") or ord_obj.get("shiprocketShipmentId") or "").strip()
+                    if not sid:
+                        return self._send_json(400, {"error": "Create Shiprocket shipment first before scheduling pickup."})
+                    sr_res, sr_err, sc = integrations.shiprocket_schedule_pickup(sid)
+                    if sr_err or not sr_res:
+                        return self._send_json(sc, {"error": sr_err or "Unable to schedule courier pickup."})
+                    ts = now_iso()
+                    with get_db() as conn:
+                        conn.execute(
+                            "UPDATE orders SET pickup_scheduled_at = ?, order_status = 'Shipped', updated_at = ? WHERE order_no = ?",
+                            (ts, ts, order_no),
+                        )
+                        updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                        dispatch_order_notifications(conn, updated, "ORDER_DISPATCHED")
+                    return self._send_json(200, {"order": format_order_row(updated), "shiprocket": sr_res})
+
             if path == "/api/admin/faqs":
                 cat = str(data.get("category") or "Products & Saree Details").strip()
                 q = str(data.get("question") or "").strip()
@@ -1597,6 +2335,10 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_PUT(self):
         parsed = urllib.parse.urlparse(self.path)
+        if not parsed.path.startswith("/api/"):
+            return self._send_json(404, {"error": "Not found."})
+        if not self._verify_csrf():
+            return
         path = parsed.path
         try:
             data = self._read_json()
@@ -1692,6 +2434,7 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     ex = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
                     if not ex:
                         return self._send_json(404, {"error": "Order not found."})
+                    prev_status = normalize_status(ex["order_status"])
                     next_status = normalize_status(str(data.get("orderStatus") or ex["order_status"]))
                     if next_status not in ORDER_STATUSES:
                         return self._send_json(400, {"error": f"Invalid order status '{next_status}'."})
@@ -1700,6 +2443,14 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                     next_courier = str(data.get("courierPartner") if data.get("courierPartner") is not None else ex["courier_partner"]).strip()
                     next_url = str(data.get("trackingUrl") if data.get("trackingUrl") is not None else ex["tracking_url"]).strip()
                     next_notes = str(data.get("shipmentNotes") if data.get("shipmentNotes") is not None else ex["shipment_notes"]).strip()
+
+                    if next_status in ("Cancelled", "Payment Failed") or next_pay == "FAILED":
+                        restore_order_stock(conn, order_no)
+                    elif prev_status in ("Cancelled", "Payment Failed") and next_status in ("Placed", "Processing", "Shipped", "Out for Delivery", "Delivered"):
+                        ok, stk_err = decrement_order_stock(conn, ex["items_json"], order_no)
+                        if not ok:
+                            return self._send_json(400, {"error": stk_err or "Insufficient inventory to re-open order."})
+
                     conn.execute(
                         """
                         UPDATE orders
@@ -1710,6 +2461,17 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
                         (next_status, next_pay, next_track, next_courier, next_url, next_notes, now_iso(), order_no),
                     )
                     updated = conn.execute("SELECT * FROM orders WHERE order_no = ?", (order_no,)).fetchone()
+                    if next_status != prev_status:
+                        if next_status == "Shipped":
+                            dispatch_order_notifications(conn, updated, "ORDER_DISPATCHED")
+                        elif next_status == "Out for Delivery":
+                            dispatch_order_notifications(conn, updated, "SHIPMENT_TRACKING")
+                        elif next_status == "Delivered":
+                            dispatch_order_notifications(conn, updated, "ORDER_DELIVERED")
+                        elif next_status == "Cancelled":
+                            dispatch_order_notifications(conn, updated, "ORDER_CANCELLED")
+                    if next_pay != str(ex["payment_status"]).upper() and next_pay in ("REFUND_PENDING", "REFUNDED"):
+                        dispatch_order_notifications(conn, updated, "REFUND_UPDATED")
                 return self._send_json(200, {"order": format_order_row(updated)})
 
             if path.startswith("/api/admin/coupons/"):
@@ -1758,9 +2520,12 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             if path.startswith("/api/admin/reviews/"):
                 rid = int(path[len("/api/admin/reviews/") :])
                 status = str(data.get("status") or "APPROVED").strip().upper()
-                if status not in ("APPROVED", "HIDDEN", "PENDING"):
-                    return self._send_json(400, {"error": "Status must be APPROVED, HIDDEN, or PENDING."})
+                if status not in ("APPROVED", "REJECTED", "HIDDEN", "PENDING"):
+                    return self._send_json(400, {"error": "Status must be APPROVED, REJECTED, HIDDEN, or PENDING."})
                 with get_db() as conn:
+                    existing = conn.execute("SELECT id FROM reviews WHERE id = ?", (rid,)).fetchone()
+                    if not existing:
+                        return self._send_json(404, {"error": "Review not found."})
                     conn.execute("UPDATE reviews SET status = ? WHERE id = ?", (status, rid))
                     row = dict(conn.execute("SELECT * FROM reviews WHERE id = ?", (rid,)).fetchone())
                 return self._send_json(200, {"review": row})
@@ -1812,6 +2577,10 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_DELETE(self):
         parsed = urllib.parse.urlparse(self.path)
+        if not parsed.path.startswith("/api/"):
+            return self._send_json(404, {"error": "Not found."})
+        if not self._verify_csrf():
+            return
         path = parsed.path
 
         if path.startswith("/api/account/addresses/"):
