@@ -32,9 +32,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="./styles/abolii-header.css" rel="stylesheet" type="text/css" media="all">
-<link href="./styles/abolii-home.css?v=20261209-4" rel="stylesheet" type="text/css" media="all">
+<link href="./styles/abolii-home.css?v=20261212-7" rel="stylesheet" type="text/css" media="all">
 <script src="./scripts/abolii-header.js" defer></script>
-<script src="./scripts/abolii-home.js?v=20261205-2" defer></script>
+<script src="./scripts/abolii-home.js?v=20261212-5" defer></script>
+<style>
+  /* Critical warm-champagne hero fallback so no dark burgundy background ever flashes during load */
+  body.template-index #Hero-template--20118394142882__hero_jVaWmY,
+  body.template-index #Hero-template--20118394142882__hero_jVaWmY .hero__container {
+    background-color: #EFE6D8;
+  }
+</style>
 
 
 
@@ -2019,9 +2026,9 @@
     <a href="./pages/all.html" class="hero__link" aria-label="Explore ABOLII Collection"></a>
     <div class="hero__media-grid" style="--hero-media-count: 1;--hero-media-count-mobile: 1;--hero-media-aspect-ratio: 1.777;" data-testid="hero-media-wrapper">
       <div class="hero__media-wrapper hero__media-wrapper--desktop hero__media-wrapper--mobile">
-        <video playsinline="playsinline" autoplay="autoplay" loop="loop" muted="muted" preload="auto" poster="./images/abolii-hero-poster.jpg" class="hero__media" data-testid="hero-desktop-video-1">
+        <img src="./images/abolii-hero-poster.jpg" alt="ABOLII Royal Heritage Sarees fashion campaign" class="hero__poster-bg" fetchpriority="high" decoding="async">
+        <video src="./videos/abolii-hero-campaign.mp4" playsinline="playsinline" webkit-playsinline="true" autoplay="autoplay" loop="loop" muted="muted" preload="auto" poster="./images/abolii-hero-poster.jpg" class="hero__media" data-testid="hero-desktop-video-1">
           <source src="./videos/abolii-hero-campaign.mp4" type="video/mp4">
-          <img src="./images/abolii-hero-poster.jpg" alt="ABOLII Royal Heritage Sarees fashion campaign">
         </video>
       </div>
     </div>
@@ -2044,7 +2051,7 @@
       <!-- 2. NEW ARRIVALS -->
       <div id="shopify-section-template--20118394142882__product_list_fa6P9H" class="shopify-section ui-test-product-list product-list-section">
 <div class="section-background color-scheme-1"></div>
-<div data-testid="product-list" class="section section--page-width color-scheme-1 section-resource-list spacing-style gap-style" style="--padding-block-start: max(28px, calc(var(--spacing-scale) * 72px)); --padding-block-end: max(28px, calc(var(--spacing-scale) * 72px)); --gap: 0px;">
+<div data-testid="product-list" class="section section--page-width color-scheme-1 section-resource-list spacing-style gap-style" style="--padding-block-start: max(28px, calc(var(--spacing-scale) * 72px)); --padding-block-end: max(24px, calc(var(--spacing-scale) * 40px)); --gap: 0px;">
   <div class="section-resource-list__header abolii-header-row">
     <div>
       <h2 class="h3" style="margin:0; text-transform:uppercase;">NEW ARRIVALS</h2>
@@ -2197,27 +2204,6 @@
 </div>
 </div>
 
-      <!-- 3. BRAND STORY / ABOUT ABOLII -->
-      <div id="shopify-section-template--20118394142882__section_MBmHm3" class="shopify-section section-wrapper">
-<div class="section-background color-scheme-1"></div>
-<div class="section section--page-width color-scheme-1" data-testid="ui-test-section">
-  <div class="border-style custom-section-content">
-    <div class="spacing-style layout-panel-flex layout-panel-flex--column section-content-wrapper mobile-column" style="--flex-direction: column; --flex-wrap: nowrap; --flex-wrap-mobile: wrap; --gap: 16px; --horizontal-alignment: center; --vertical-alignment: flex-start; --padding-block-start: 16px; --padding-block-end: max(36px, calc(var(--spacing-scale) * 80px)); text-align:center;" data-testid="section-content">
-      <div class="spacing-style text-block h3 text-block--align-center text-block--full-width" style="--width:100%; --max-width:var(--max-width--body-none); --text-align:center;">
-        <h2 style="margin:0; text-transform:uppercase;">THE STORY OF ABOLII</h2>
-      </div>
-      <p class="abolii-story-subtitle">Rooted in Tradition. Woven with Elegance.</p>
-      <div class="abolii-story-body">
-        <p>ABOLII celebrates the timeless beauty of Indian sarees, bringing together heritage, craftsmanship and contemporary elegance.</p>
-        <p>Inspired by India&#39;s rich textile traditions, we envision a collection that honours the artistry of every weave and the beauty of every drape.</p>
-        <p>Because every saree carries a story, and every story deserves to be celebrated.</p>
-      </div>
-      <a href="./pages/about-us.html" class="abolii-story-cta">DISCOVER OUR STORY</a>
-    </div>
-  </div>
-</div>
-</div>
-
       <!-- 4. OUR COLLECTIONS -->
       <div id="shopify-section-template--20118394142882__collection_list_HAnBFJ" class="shopify-section ui-test-collection-list">
 <div class="section-background color-scheme-1"></div>
@@ -2225,20 +2211,38 @@
   <div class="section-resource-list__header abolii-header-row" style="margin-bottom:0;">
     <div>
       <h2 class="h3" style="margin:0; text-transform:uppercase;">OUR COLLECTIONS</h2>
-      <p class="abolii-section-subtitle">Discover the Beauty of Indian Craftsmanship — Sarees, Craft Details &amp; Editorial Campaigns.</p>
+      <p class="abolii-section-subtitle">Discover the Beauty of Indian Craftsmanship. Sarees, Craft Details &amp; Editorial Campaigns.</p>
     </div>
     <a href="./pages/all.html" class="abolii-header-viewall">All Collections</a>
   </div>
-  <nav class="abolii-collections-nav" aria-label="Explore ABOLII saree collections">
-    <a href="./pages/all.html" class="abolii-collections-nav__link is-featured">All Sarees</a>
-    <a href="./pages/all.html?category=banarasi-sarees" class="abolii-collections-nav__link">Banarasi Collection</a>
-    <a href="./pages/all.html?category=kanjivaram-sarees" class="abolii-collections-nav__link">Kanjivaram Collection</a>
-    <a href="./pages/all.html?category=silk-sarees" class="abolii-collections-nav__link">Silk Collection</a>
-    <a href="./pages/all.html?category=handloom-sarees" class="abolii-collections-nav__link">Handloom Collection</a>
-    <a href="./pages/all.html?collection=bridal-collection" class="abolii-collections-nav__link">Bridal Collection</a>
-    <a href="./pages/all.html?collection=festive-collection" class="abolii-collections-nav__link">Festive Collection</a>
-    <a href="./pages/all.html?category=organza-sarees" class="abolii-collections-nav__link">Organza Sarees</a>
-  </nav>
+  <div class="abolii-collections-dropdown" id="abolii-collections-dropdown">
+    <button
+      type="button"
+      class="abolii-collections-dropdown__trigger"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="abolii-collections-dropdown-menu"
+    >
+      <span class="abolii-collections-dropdown__label">Our Collections</span>
+      <svg class="abolii-collections-dropdown__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <nav
+      id="abolii-collections-dropdown-menu"
+      class="abolii-collections-dropdown__menu"
+      aria-label="Explore ABOLII saree collections"
+    >
+      <a href="./pages/all.html" class="abolii-collections-dropdown__item is-active">All Sarees</a>
+      <a href="./pages/all.html?category=banarasi-sarees" class="abolii-collections-dropdown__item">Banarasi Collection</a>
+      <a href="./pages/all.html?category=kanjivaram-sarees" class="abolii-collections-dropdown__item">Kanjivaram Collection</a>
+      <a href="./pages/all.html?category=silk-sarees" class="abolii-collections-dropdown__item">Silk Collection</a>
+      <a href="./pages/all.html?category=handloom-sarees" class="abolii-collections-dropdown__item">Handloom Collection</a>
+      <a href="./pages/all.html?collection=bridal-collection" class="abolii-collections-dropdown__item">Bridal Collection</a>
+      <a href="./pages/all.html?collection=festive-collection" class="abolii-collections-dropdown__item">Festive Collection</a>
+      <a href="./pages/all.html?category=organza-sarees" class="abolii-collections-dropdown__item">Organza Sarees</a>
+    </nav>
+  </div>
 </div>
 <div class="abolii-collage-viewport" aria-label="ABOLII Collections Editorial Gallery">
   <div class="abolii-collage-track">
@@ -2338,22 +2342,7 @@
 </div>
 </div>
 
-      <!-- VALUE STRIP -->
-<div id="shopify-section-sections--20118389358754__section_QiNR9p" class="shopify-section shopify-section-group-footer-group section-wrapper">
-<div class="section-background color-scheme-7"></div>
-<div class="section section--page-width color-scheme-7" style="border-top: 1px solid rgba(30,24,26,0.14); border-bottom: 1px solid rgba(30,24,26,0.14);">
-  <div class="spacing-style layout-panel-flex layout-panel-flex--column section-content-wrapper mobile-column" style="--flex-direction: column; --gap: 8px; --horizontal-alignment: flex-start; --vertical-alignment: center; --padding-block-start: 40px; --padding-block-end: 40px;">
-    <div class="text-block text-block--align-left" style="--color: var(--color-foreground-heading); --font-size: 1.0625rem; --font-weight: 700; --text-transform: uppercase;">
-      <p style="margin:0;">COMPLIMENTARY INSURED SHIPPING ACROSS INDIA</p>
-    </div>
-    <div class="text-block rte text-block--align-left" style="--color: rgba(30,24,26,0.82);">
-      <p style="margin:0;">Enjoy complimentary heirloom-boxed delivery and dedicated concierge styling on every saree order.</p>
-    </div>
-  </div>
-</div>
-</div>
-
-      <!-- 8. NEWSLETTER / FINAL CTA -->
+<!-- 8. NEWSLETTER / FINAL CTA -->
 <div id="shopify-section-sections--20118389358754__footer_m9NzUG" class="shopify-section shopify-section-group-footer-group section-wrapper">
 <div class="section-background color-scheme-7"></div>
 <div class="section section--page-width color-scheme-7">
@@ -2382,7 +2371,7 @@
 <div id="shopify-section-sections--20118389358754__footer_PwzGLC" class="shopify-section shopify-section-group-footer-group section-wrapper">
 <div class="section-background color-scheme-7"></div>
 <div class="section section--page-width color-scheme-7" style="border-top: 1px solid rgba(30,24,26,0.14);">
-  <div class="footer-content spacing-style" style="--padding-block-start: 48px; --padding-block-end: 48px; --footer-gap: 36px; --grid-columns: 4; --last-row-count: 4; --tablet-last-row-count: 2;">
+  <div class="footer-content spacing-style" style="--padding-block-start: 48px; --padding-block-end: 48px; --footer-gap: 36px; --grid-columns: 3; --last-row-count: 3; --tablet-last-row-count: 3;">
     <div class="group-block">
       <p style="margin:0 0 12px; font-size:0.8125rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#1E181A;">Contact</p>
       <p style="margin:0 0 6px; font-size:13px; color:rgba(30,24,26,0.82);">Atelier Concierge: +91 22 4890 1234</p>
@@ -2404,16 +2393,6 @@
       <p style="margin:0 0 12px; font-size:0.8125rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#1E181A;">Follow</p>
       <p style="margin:0 0 6px; font-size:13px;"><a href="https://instagram.com/aboliisarees" target="_blank" rel="noopener noreferrer" style="color:#6B1D2F; text-decoration:none;">Instagram: @aboliisarees</a></p>
       <p style="margin:0; font-size:13px;"><a href="./pages/iwish.html" style="color:rgba(30,24,26,0.88); text-decoration:none;">My Wishlist</a></p>
-    </div>
-    <div class="group-block">
-      <p style="margin:0 0 12px; font-size:0.8125rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#1E181A;">Region</p>
-      <label for="AboliiRegionSelect" class="visually-hidden">Select region</label>
-      <select id="AboliiRegionSelect" style="background:rgba(255,255,255,0.45); color:#1E181A; border:1px solid rgba(30,24,26,0.25); padding:8px 12px; border-radius:4px; font-size:13px;">
-        <option value="IN" style="color:#1E181A;">India | INR ₹</option>
-        <option value="US" style="color:#1E181A;">United States | USD $</option>
-        <option value="GB" style="color:#1E181A;">United Kingdom | GBP £</option>
-        <option value="AE" style="color:#1E181A;">UAE | AED</option>
-      </select>
     </div>
   </div>
 </div>

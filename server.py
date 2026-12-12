@@ -1080,6 +1080,8 @@ class AboliiHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         if self.command == "GET":
             parsed_path = urllib.parse.urlparse(self.path).path
+            if parsed_path in ("/", "/index.html") or parsed_path.endswith(".html"):
+                self.send_header("Cache-Control", "no-cache, must-revalidate")
             if parsed_path in ("/", "/index.html") or parsed_path.endswith(".html") or parsed_path in ("/api/csrf-token", "/api/storefront/bootstrap", "/api/auth/me"):
                 existing_csrf = self._read_cookie("abolii_csrf")
                 if not (existing_csrf and verify_signed_token(existing_csrf)):

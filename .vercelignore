@@ -1,0 +1,7 @@
+__pycache__/
+data/
+doc/
+server.py
+integrations.py
+content.txt
+*.pyc

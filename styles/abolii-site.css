@@ -87,6 +87,10 @@ html, body {
   color: #E8DDCC;
 }
 
+.theme-footer-group #shopify-section-sections--20118389358754__footer_m9NzUG > .section {
+  border-top: 1px solid rgba(30, 24, 26, 0.14);
+}
+
 .theme-footer-group .footer-utilities__group-copyright,
 .theme-footer-group .footer-utilities__text {
   white-space: normal !important;

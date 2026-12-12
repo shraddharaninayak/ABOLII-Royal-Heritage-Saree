@@ -297,11 +297,18 @@
   function initHeroVideo() {
     var vid = document.querySelector('#Hero-template--20118394142882__hero_jVaWmY video.hero__media');
     if (!vid) return;
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('webkit-playsinline', 'true');
+    vid.defaultMuted = true;
     vid.muted = true;
-    var playPromise = vid.play && vid.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(function () {});
-    }
+    var tryPlay = function () {
+      var playPromise = vid.play && vid.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {});
+      }
+    };
+    tryPlay();
+    vid.addEventListener('canplay', tryPlay, { once: true });
   }
 
   function hydrateHomepageFromDb() {
@@ -312,9 +319,9 @@
         var blocks = data.contentBlocks || {};
         var heroSection = document.getElementById('Hero-template--20118394142882__hero_jVaWmY');
         if (heroSection) {
-          var eyebrow = heroSection.querySelector('.abolii-hero-eyebrow, p[style*="letter-spacing"]');
-          var heading = heroSection.querySelector('h1');
-          var sub = heroSection.querySelector('.abolii-hero-quote, p');
+          var eyebrow = heroSection.querySelector('.abolii-hero-kicker, .abolii-hero-eyebrow');
+          var heading = heroSection.querySelector('.abolii-hero-title, h1');
+          var sub = heroSection.querySelector('.abolii-hero-tagline, .abolii-hero-quote');
           if (blocks.hero_eyebrow && eyebrow && eyebrow !== heading) eyebrow.textContent = blocks.hero_eyebrow;
           if (blocks.hero_title && heading) heading.textContent = blocks.hero_title;
           if (blocks.hero_subtitle && sub && sub !== eyebrow) sub.textContent = blocks.hero_subtitle;
@@ -325,10 +332,6 @@
           var saP = saBanner.querySelector('p');
           if (blocks.shopall_heading && saH) saH.textContent = blocks.shopall_heading;
           if (blocks.shopall_subtitle && saP) saP.textContent = blocks.shopall_subtitle;
-        }
-        var announceP = document.querySelector('#shopify-section-sections--20118389358754__media_with_content_WwqjPK p');
-        if (blocks.announcement_bar && announceP) {
-          announceP.textContent = blocks.announcement_bar;
         }
         if (Array.isArray(data.products)) {
           var byId = {};
@@ -349,10 +352,53 @@
       .catch(function () {});
   }
 
+  function initCollectionsDropdown() {
+    var root = document.getElementById('abolii-collections-dropdown');
+    if (!root) return;
+    var trigger = root.querySelector('.abolii-collections-dropdown__trigger');
+    var menu = root.querySelector('.abolii-collections-dropdown__menu');
+    if (!trigger || !menu) return;
+
+    function setOpen(open) {
+      root.classList.toggle('is-open', Boolean(open));
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(!root.classList.contains('is-open'));
+    });
+
+    menu.querySelectorAll('.abolii-collections-dropdown__item').forEach(function (link) {
+      link.addEventListener('click', function () {
+        menu.querySelectorAll('.abolii-collections-dropdown__item').forEach(function (el) {
+          el.classList.remove('is-active');
+        });
+        link.classList.add('is-active');
+        setOpen(false);
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!root.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('is-open')) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
   function boot() {
     saveWishlist(getWishlist());
     syncWishlistIcons();
     saveCart(getCart());
+    initCollectionsDropdown();
     initQuickView();
     initNewsletter();
     initHeroVideo();
