@@ -138,6 +138,34 @@
       });
     }
 
+    if (drawerDetails) {
+      drawerDetails.addEventListener('click', function (e) {
+        var navLink = e.target.closest('a.menu-drawer__menu-item');
+        if (navLink) {
+          closeMenuDrawer(false);
+        }
+      });
+
+      /* Sync active nav state based on current route/hash */
+      var curPath = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+      var curHash = (window.location.hash || '').toLowerCase();
+      drawerDetails.querySelectorAll('a.menu-drawer__menu-item').forEach(function (a) {
+        a.classList.remove('menu-drawer__menu-item--active');
+        a.removeAttribute('aria-current');
+      });
+      var activeId = 'HeaderDrawer-home';
+      if (curPath.indexOf('/contact-us') !== -1) activeId = 'HeaderDrawer-contact-us';
+      else if (curPath.indexOf('/about-us') !== -1) activeId = 'HeaderDrawer-about';
+      else if (curPath.indexOf('/login') !== -1) activeId = curHash === '#account' ? 'HeaderDrawer-account' : 'HeaderDrawer-login';
+      else if (curPath.indexOf('/all.html') !== -1 || curPath.indexOf('/shop-all.html') !== -1) activeId = 'HeaderDrawer-collections';
+      else if (curPath.indexOf('/blog.html') !== -1 || curHash === '#handloom-blog') activeId = 'HeaderDrawer-blog';
+      var activeEl = document.getElementById(activeId);
+      if (activeEl) {
+        activeEl.classList.add('menu-drawer__menu-item--active');
+        activeEl.setAttribute('aria-current', 'page');
+      }
+    }
+
     /* -----------------------------------------------------------------------
        3. Dropdown Menus (Sarees & Collections) — Smooth Hover AND Click
        ----------------------------------------------------------------------- */
@@ -236,28 +264,19 @@
        4. Functional Search Interface (Modal / Left Drawer + Live Saree Search)
        ----------------------------------------------------------------------- */
     var ABOLII_CATALOG = [
-      { title: 'Royal Banarasi Silk Saree', category: 'Sarees', price: '₹24,500', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-banarasi-01', keywords: 'royal banarasi silk saree emerald kadhua brocade zari' },
-      { title: 'Heritage Kanjivaram Saree', category: 'Sarees', price: '₹32,000', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-kanjivaram-02', keywords: 'heritage kanjivaram kancheepuram burgundy temple border' },
-      { title: 'Traditional Red Bridal Saree', category: 'Sarees', price: '₹42,000', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-bridal-03', keywords: 'traditional red bridal saree maroon wedding trousseau' },
-      { title: 'Elegant Tissue Silk Saree', category: 'Sarees', price: '₹18,500', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-tissue-04', keywords: 'elegant tissue silk saree burnished gold festive' },
-      { title: 'Royal Purple Zari Saree', category: 'Sarees', price: '₹29,500', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-purple-05', keywords: 'royal purple zari saree plum aubergine silk' },
-      { title: 'Classic Handloom Saree', category: 'Sarees', price: '₹14,200', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-handloom-06', keywords: 'classic handloom saree chanderi sage cotton silk' },
-      { title: 'Banarasi Sarees', category: 'Sarees', price: '₹24,500+', url: prefix + '/pages/all.html?category=banarasi-sarees', keywords: 'banarasi silk zari katan brocade varanasi heritage' },
-      { title: 'Kanjivaram Sarees', category: 'Sarees', price: '₹29,500+', url: prefix + '/pages/all.html?category=kanjivaram-sarees', keywords: 'kanjivaram kancheepuram temple border mulberry silk bridal' },
-      { title: 'Silk Sarees', category: 'Sarees', price: '₹18,500+', url: prefix + '/pages/all.html?category=silk-sarees', keywords: 'pure silk tussar patola paithani mulberry chanderi' },
-      { title: 'Handloom Sarees', category: 'Sarees', price: '₹8,900+', url: prefix + '/pages/all.html?category=handloom-sarees', keywords: 'handloom artisan woven jamdani linen cotton silk' },
-      { title: 'Organza Sarees', category: 'Sarees', price: '₹15,400+', url: prefix + '/pages/all.html?category=organza-sarees', keywords: 'organza floral sheer embroidered festive lightweight' },
-      { title: 'Cotton Sarees', category: 'Sarees', price: '₹8,900+', url: prefix + '/pages/all.html?category=cotton-sarees', keywords: 'cotton mulmul khadi chanderi everyday breathable handspun' },
-      { title: 'Bridal Collection', category: 'Collections', price: 'Curated Edit', url: prefix + '/pages/all.html?collection=bridal-collection', keywords: 'bridal wedding red maroon gold zari heirloom trousseau' },
-      { title: 'Festive Collection', category: 'Collections', price: 'Curated Edit', url: prefix + '/pages/all.html?collection=festive-collection', keywords: 'festive diwali puja celebration vibrant silk organza' },
-      { title: 'Wedding Collection', category: 'Collections', price: 'Curated Edit', url: prefix + '/pages/all.html?collection=wedding-collection', keywords: 'wedding reception sangeet mehendi kanjivaram banarasi' },
-      { title: 'Everyday Elegance', category: 'Collections', price: 'Curated Edit', url: prefix + '/pages/all.html?collection=everyday-elegance', keywords: 'everyday elegance cotton handloom minimal workwear' },
-      { title: 'Royal Collection', category: 'Collections', price: 'Curated Edit', url: prefix + '/pages/all.html?collection=royal-collection', keywords: 'royal heritage palace archival gold tissue brocade' },
-      { title: 'New Arrivals', category: 'Collections', price: 'Latest Drop', url: prefix + '/pages/new-arrivals.html', keywords: 'new arrivals latest sarees fresh weaves' },
-      { title: 'ABOLII Digital Gift Card', category: 'Collections', price: '₹5,000 – ₹50,000', url: prefix + '/pages/atticus-finch-clothing-gift-card.html', keywords: 'gift card voucher present digital card' },
-      { title: 'Heritage Story', category: 'Collections', price: 'Craft & Legacy', url: prefix + '/pages/about-us.html#heritage', keywords: 'heritage artisans weavers craft legacy' },
-      { title: 'Contact Concierge', category: 'Collections', price: 'Atelier Salon', url: prefix + '/pages/contact-us.html', keywords: 'contact concierge appointment support email phone' },
-      { title: 'About Us', category: 'Collections', price: 'Our Maison', url: prefix + '/pages/about-us.html', keywords: 'about us abolii atelier story' }
+      { title: 'Ahilya Rose Maheshwari Silk-Cotton Saree', category: 'Sarees', price: '₹14,800', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-maheshwari-01', keywords: 'ahilya rose maheshwari silk cotton reversible bugdi zari narmada' },
+      { title: 'Tope-Teni Kasuti Irkal Handloom Saree', category: 'Sarees', price: '₹16,400', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-irkal-01', keywords: 'tope teni kasuti irkal ilkal indigo crimson handloom karnataka' },
+      { title: 'Rajwada Korvai Crimson Kanjeevaram Saree', category: 'Sarees', price: '₹32,000', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-kanjeevaram-01', keywords: 'rajwada korvai kanjeevaram kanjivaram kancheepuram temple border wine silk' },
+      { title: 'Bangadi Mor Royal Mulberry Paithani Saree', category: 'Sarees', price: '₹38,500', url: prefix + '/pages/nn-07-clarks-originals-wallabee-800-brown.html?item=abolii-paithani-01', keywords: 'bangadi mor paithani yeola peacock lotus mulberry silk maharashtra' },
+      { title: 'Maheshwari Sarees', category: 'Collections', price: 'From ₹12,800', url: prefix + '/pages/all.html?category=maheshwari-sarees', keywords: 'maheshwari silk cotton maheshwar narmada handloom' },
+      { title: 'Irkal Sarees', category: 'Collections', price: 'From ₹15,200', url: prefix + '/pages/all.html?category=irkal-sarees', keywords: 'irkal ilkal tope teni kasuti karnataka cotton silk' },
+      { title: 'Kanjeevaram Sarees', category: 'Collections', price: 'From ₹28,900', url: prefix + '/pages/all.html?category=kanjeevaram-sarees', keywords: 'kanjeevaram kanjivaram kancheepuram korvai temple silk bridal' },
+      { title: 'Paithani Sarees', category: 'Collections', price: 'From ₹36,800', url: prefix + '/pages/all.html?category=paithani-sarees', keywords: 'paithani yeola paithan peacock muniya mulberry silk bridal' },
+      { title: 'Shop All Sarees', category: 'Collections', price: 'Full Catalogue', url: prefix + '/pages/shop-all.html', keywords: 'shop all sarees filters collection heritage' },
+      { title: 'Indian Handloom Blog', category: 'Collections', price: 'Stories & Craft', url: prefix + '/pages/blog.html', keywords: 'blog handloom history weaving techniques looms india' },
+      { title: 'Contact Us', category: 'Collections', price: 'Atelier Salon', url: prefix + '/pages/contact-us.html', keywords: 'contact concierge appointment support email phone' },
+      { title: 'About ABOLII', category: 'Collections', price: 'Our Maison', url: prefix + '/pages/about-us.html', keywords: 'about us abolii atelier story' },
+      { title: 'Account & Orders', category: 'Collections', price: 'Member Concierge', url: prefix + '/pages/login.html#account', keywords: 'account orders profile wishlist saved' }
     ];
 
     function escapeHtml(str) {
@@ -295,7 +314,7 @@
           '<div class="abolii-search-results">' +
           '<p class="abolii-search-results__empty">No sarees or collections found for &ldquo;' +
           escapeHtml(query.trim()) +
-          '&rdquo;. Try Banarasi, Kanjivaram, Bridal, or Organza.</p>' +
+          '&rdquo;. Try Maheshwari, Irkal, Kanjeevaram, or Paithani.</p>' +
           '</div>';
         return;
       }

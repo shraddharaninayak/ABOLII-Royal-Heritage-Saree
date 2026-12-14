@@ -336,13 +336,13 @@
         if (Array.isArray(data.products)) {
           var byId = {};
           data.products.forEach(function (p) { byId[p.id] = p; });
-          document.querySelectorAll('#abolii-new-arrivals .abolii-product-card[data-product-id]').forEach(function (card) {
+          document.querySelectorAll('.abolii-product-card[data-product-id]').forEach(function (card) {
             var pid = card.getAttribute('data-product-id');
             var p = byId[pid];
             if (!p) return;
             card.setAttribute('data-product-title', p.name);
             card.setAttribute('data-product-price', p.price);
-            var titleLink = card.querySelector('.abolii-product-card__title a, h3 a');
+            var titleLink = card.querySelector('.abolii-product-card__title a, a.abolii-product-card__title, h3 a');
             var priceEl = card.querySelector('.abolii-product-card__price');
             if (titleLink) titleLink.textContent = p.name;
             if (priceEl) priceEl.textContent = p.price;
@@ -350,6 +350,172 @@
         }
       })
       .catch(function () {});
+  }
+
+  function initBlogReader() {
+    var dialog = document.getElementById('abolii-blog-dialog');
+    if (!dialog) return;
+
+    var inPages = window.location.pathname.replace(/\\/g, '/').indexOf('/pages/') !== -1;
+    var rPfx = inPages ? '../' : './';
+    var pPfx = inPages ? './' : './pages/';
+
+    var ARTICLES = {
+      history: {
+        kicker: 'History & Evolution · Indian Handloom',
+        title: 'From Vedic Looms to Royal Courts: Five Millennia of the Indian Saree',
+        image: rPfx + 'images/abolii-about-story.jpg',
+        ctaLabel: 'Explore Kanjeevaram Sarees',
+        ctaUrl: pPfx + 'all.html?category=kanjeevaram-sarees',
+        html:
+          '<p>Long before tailored garments entered the subcontinent, unstitched six-to-nine-yard drapes formed the philosophical heart of Indian attire. Terra-cotta relief sculptures from the Indus Valley civilisation and Vedic references to <em>vasas</em> and <em>nivi</em> waist folds record how woven cloth was celebrated as sacred, living architecture around the body.</p>' +
+          '<h4>Classical Sculpture &amp; Guild Patronage</h4>' +
+          '<p>Across Gupta sandstone carvings, Ajanta frescoes, and Chola bronzes, artists rendered gossamer cottons and temple silks flowing in rhythmic pleats. Royal guilds — from the Peshwas of the Deccan to Queen Ahilyabai Holkar along the Narmada — protected master weaving lineages, establishing distinct motifs, proportions, and heirloom borders still honoured today.</p>' +
+          '<h4>Why Six Yards Endure</h4>' +
+          '<p>Because a handloom saree remains uncut from the loom, its drape adapts naturally across generations, seasons, and silhouettes — preserving both unbroken thread continuity and family memory.</p>'
+      },
+      origins: {
+        kicker: 'Geography of Craft · Weaving Clusters',
+        title: 'Where India Weaves: From Narmada Riverbanks to Southern Temple Towns',
+        image: rPfx + 'images/abolii-col-maheshwari.jpg',
+        ctaLabel: 'Explore Maheshwari Sarees',
+        ctaUrl: pPfx + 'all.html?category=maheshwari-sarees',
+        html:
+          '<p>Every Indian weave carries the mineral water, climate, and architectural poetry of its birthplace. Rather than factory hubs, India’s greatest sarees belong to river towns, temple settlements, and generational weaver streets.</p>' +
+          '<h4>Four Iconic Provenances at ABOLII</h4>' +
+          '<p><strong>Maheshwar, Madhya Pradesh:</strong> Commissioned along the carved ghats of the Narmada by Devi Ahilyabai Holkar in the 18th century, weaving luminous silk-cotton borders echoing riverside stone lattices and waves.</p>' +
+          '<p><strong>Ilkal, North Karnataka:</strong> Nestled among Deccan red sandstones, master clusters preserve cotton-to-silk pitloom joins celebrated for crisp comfort and deep kasuti geometric embroidery.</p>' +
+          '<p><strong>Kancheepuram, Tamil Nadu:</strong> Known as the City of a Thousand Temples, where weighted pure mulberry silk and gilded zari pay homage to Pallava and Chola stone carvings.</p>' +
+          '<p><strong>Paithan &amp; Yeola, Maharashtra:</strong> Resting along the ancient Godavari trade route, prized for hand-knotted silk tapestry work glistening with lotus blossoms and royal peacocks.</p>'
+      },
+      making: {
+        kicker: 'Artisan Process · Loom to Drape',
+        title: 'How a Handloom Saree Is Created: From Silk Cocoon & Warp Beams to the Pallu',
+        image: rPfx + 'images/abolii-about-loom.jpg',
+        ctaLabel: 'Explore Irkal Sarees',
+        ctaUrl: pPfx + 'all.html?category=irkal-sarees',
+        html:
+          '<p>Before a single shuttle crosses the shed, dozens of specialised artisan hands prepare raw fibre over weeks inside sunlit courtyards and verandas.</p>' +
+          '<h4>1. Degumming, Dyeing &amp; Yarn Winding</h4>' +
+          '<p>Raw mulberry silk filaments and handspun cotton hanks are gently boiled to release sericin, revealing natural pearlescent lustre before small-batch vat dyeing yields rich sindoor reds, emerald greens, and indigo tones.</p>' +
+          '<h4>2. Street Warping &amp; Loom Dressing</h4>' +
+          '<p>Artisans stretch thousands of parallel warp threads outdoors along wooden pegs, inspecting tension by fingertip before winding them onto a pit-loom beam and threading every strand through delicate heddles.</p>' +
+          '<h4>3. Rhythmic Shuttle Weaving</h4>' +
+          '<p>Guided by foot treadles and hand-thrown wooden shuttles, two weavers often coordinate border and body threads across ten to twenty-five days to complete a single heirloom saree.</p>'
+      },
+      techniques: {
+        kicker: 'Weaves & Materials · Craft Dictionary',
+        title: 'Korvai, Tope-Teni, Bugdi & Tapestry: Understanding Traditional Techniques',
+        image: rPfx + 'images/abolii-prod-paithani-detail.jpg',
+        ctaLabel: 'Explore Paithani Sarees',
+        ctaUrl: pPfx + 'all.html?category=paithani-sarees',
+        html:
+          '<p>True regional authenticity lives inside the structural joinery of warp and weft rather than surface prints. Here are the hallmarks woven into ABOLII’s four foundational collections:</p>' +
+          '<h4>Maheshwari Reversible Bugdi &amp; Lahariya</h4>' +
+          '<p>Fine silk warps intersect cotton wefts with double-sided selvage weaving, making the wave-zari border look crisp from both sides.</p>' +
+          '<h4>Irkal Kondi &amp; Tope-Teni Join</h4>' +
+          '<p>Three shuttles work simultaneously while a series of tiny hand-twisted warp loops (<em>tope-teni</em>) bind a breathable cotton body to an opulent silk pallu.</p>' +
+          '<h4>Kanjeevaram Korvai</h4>' +
+          '<p>Two weavers pass separate silk shuttles at every border-body junction, interlocking solid contrast borders strong enough to endure decades of wear.</p>' +
+          '<h4>Paithani Tilli Tapestry</h4>' +
+          '<p>Without any mechanical jacquard, weavers twist individual coloured silk and gold-zari spools (<em>tillis</em>) directly around warp threads, achieving reversible mosaic brilliance on front and reverse alike.</p>'
+      }
+    };
+
+    var imgEl = document.getElementById('abolii-blog-modal-img');
+    var kickerEl = document.getElementById('abolii-blog-modal-kicker');
+    var titleEl = document.getElementById('abolii-blog-modal-title');
+    var proseEl = document.getElementById('abolii-blog-modal-prose');
+    var ctaEl = document.getElementById('abolii-blog-modal-cta');
+    var closeBtn = document.getElementById('abolii-blog-modal-close');
+
+    function closeBlogModal() {
+      if (dialog.close) dialog.close();
+      else dialog.removeAttribute('open');
+    }
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-blog-article]');
+      if (!btn) return;
+      var key = btn.getAttribute('data-blog-article');
+      var art = ARTICLES[key];
+      if (!art) return;
+      if (imgEl) { imgEl.src = art.image; imgEl.alt = art.title; }
+      if (kickerEl) kickerEl.textContent = art.kicker;
+      if (titleEl) titleEl.textContent = art.title;
+      if (proseEl) proseEl.innerHTML = art.html;
+      if (ctaEl) { ctaEl.textContent = art.ctaLabel; ctaEl.href = art.ctaUrl; }
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeBlogModal);
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) closeBlogModal();
+    });
+  }
+
+  function readCookie(name) {
+    try {
+      var parts = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < parts.length; i++) {
+        var idx = parts[i].indexOf('=');
+        if (idx === -1) continue;
+        if (parts[i].slice(0, idx).trim() === name) return decodeURIComponent(parts[i].slice(idx + 1).trim());
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function initHomeContactForm() {
+    var form = document.getElementById('abolii-home-contact-form');
+    if (!form) return;
+    var statusEl = document.getElementById('abolii-home-contact-status');
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = (form.querySelector('[name="name"]') || {}).value || '';
+      var email = (form.querySelector('[name="email"]') || {}).value || '';
+      var phone = (form.querySelector('[name="phone"]') || {}).value || '';
+      var subject = (form.querySelector('[name="subject"]') || {}).value || '';
+      var message = (form.querySelector('[name="message"]') || {}).value || '';
+      if (!name.trim() || !email.trim() || email.indexOf('@') === -1 || !message.trim()) {
+        if (statusEl) statusEl.textContent = 'Please enter your name, valid email address, and message.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Sending your concierge enquiry...';
+      try {
+        var csrf = readCookie('abolii_csrf');
+        if (!csrf) {
+          var cr = await fetch('/api/csrf-token', { credentials: 'same-origin' });
+          var cd = await cr.json().catch(function () { return {}; });
+          csrf = readCookie('abolii_csrf') || cd.csrfToken || '';
+        }
+        var headers = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+        var res = await fetch('/api/contact', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: headers,
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            subject: subject.trim() || 'Homepage Atelier Enquiry',
+            message: message.trim()
+          })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok) {
+          form.reset();
+          if (statusEl) statusEl.textContent = data.message || 'Thank you — our Mumbai Atelier Concierge will respond within 24 hours.';
+          showToast('Enquiry sent to ABOLII Concierge');
+        } else {
+          if (statusEl) statusEl.textContent = data.error || 'Could not submit enquiry right now. Please try Contact Us page.';
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Thank you — please email concierge@aboliisarees.com for immediate styling support.';
+      }
+    });
   }
 
   function initCollectionsDropdown() {
@@ -402,6 +568,8 @@
     initQuickView();
     initNewsletter();
     initHeroVideo();
+    initBlogReader();
+    initHomeContactForm();
     hydrateHomepageFromDb();
     window.addEventListener('pageshow', function () {
       saveWishlist(getWishlist());

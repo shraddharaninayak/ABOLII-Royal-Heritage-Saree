@@ -1,631 +1,505 @@
 /**
- * ABOLII | Royal Heritage Sarees — Central Saree Catalogue & Collection Data
- * --------------------------------------------------------------------------
- * Demonstration catalogue (sample products, specifications, & INR prices).
- * Structured cleanly so authentic ABOLII inventory can replace entries easily.
+ * ABOLII | Royal Heritage Sarees — Unified Product & Collection Catalogue
+ * Four signature regional Indian handloom saree collections:
+ * Maheshwari Sarees, Irkal Sarees, Kanjeevaram Sarees, and Paithani Sarees.
  */
-(function () {
+(function (root) {
   'use strict';
 
   var CATALOG = {
-    note: 'Demonstration saree products and indicative pricing crafted for ABOLII | Royal Heritage Sarees.',
-    currencySymbol: '₹',
-
     categories: {
       'all': {
         title: 'All Heritage Sarees',
-        eyebrow: 'ABOLII Atelier',
-        description: 'Explore our complete heirloom archive of handwoven Banarasi brocades, Kancheepuram mulberry silks, feather-light Chanderi organzas, and pure handloom cotton sarees.'
+        eyebrow: 'ABOLII | Royal Heritage Sarees',
+        description: 'Explore our curated repertoire of authentic handloom Maheshwari, Irkal, Kanjeevaram, and Paithani sarees.',
+        thumb: 'images/abolii-collage-duo.jpg'
       },
-      'new-arrivals': {
-        title: 'New Arrivals',
-        eyebrow: 'Latest Expressions',
-        description: 'Fresh from master handlooms across Varanasi, Kancheepuram, Chanderi, and Paithan — our newest silk and zari drapes of the season.'
+      'maheshwari-sarees': {
+        title: 'Maheshwari Sarees',
+        eyebrow: 'Maheshwar · Narmada Banks (Madhya Pradesh)',
+        description: 'Featherlight silk-cotton & pure silk weaves conceived along the stone ghats of Maheshwar, distinguished by reversible lahariya borders and architectural stripes.',
+        thumb: 'images/abolii-col-maheshwari.jpg'
       },
-      'restocked': {
-        title: 'Back in Loom',
-        eyebrow: 'Signature Editions',
-        description: 'Returning heirloom weaves and Patron favourites, freshly completed by our master weaving families.'
+      'irkal-sarees': {
+        title: 'Irkal Sarees',
+        eyebrow: 'Ilkal · Bagalkot District (North Karnataka)',
+        description: 'Time-honoured Ilkal handlooms uniting breathable cotton bodies with richly dyed mulberry silk pallus via the sacred tope-teni loop join.',
+        thumb: 'images/abolii-col-irkal.jpg'
       },
-      'archive-edit': {
-        title: 'Festive Archive & Collector’s Edit',
-        eyebrow: 'Curated Privilege',
-        description: 'Selected archival weaves and seasonal festive sarees available in limited quantities.'
+      'kanjeevaram-sarees': {
+        title: 'Kanjeevaram Sarees',
+        eyebrow: 'Kancheepuram · Temple Town (Tamil Nadu)',
+        description: 'Three-shuttle korvai mulberry silk heirlooms interwoven with pure tested zari, inspired by Pallava temple gopurams and peacock medallions.',
+        thumb: 'images/abolii-col-kanjivaram.jpg'
       },
-      'banarasi-sarees': {
-        title: 'Banarasi Sarees',
-        eyebrow: 'Varanasi Loom Heritage',
-        description: 'Opulent Katan silk, kadhua floral jaals, and timeless gold-zari borders handwoven in the historic ateliers of Banaras.'
-      },
-      'kanjivaram-sarees': {
-        title: 'Kanjivaram Sarees',
-        eyebrow: 'Kancheepuram Craft',
-        description: 'Pure three-ply mulberry silk anchored with traditional korvai temple borders and luminous real-zari pallus.'
-      },
-      'silk-sarees': {
-        title: 'Silk Sarees',
-        eyebrow: 'Pure Mulberry & Tissue',
-        description: 'Fluid, heirloom silk sarees crafted to drape with architectural grace for celebrations, receptions, and evening soirées.'
-      },
-      'handloom-sarees': {
-        title: 'Handloom Sarees',
-        eyebrow: 'Artisan Wooden Looms',
-        description: 'Authentic regional weaves spun slowly by hand on wooden pit and throw-shuttle looms across India.'
-      },
-      'organza-sarees': {
-        title: 'Organza Sarees',
-        eyebrow: 'Ethereal Sheer Weaves',
-        description: 'Translucent Chanderi and kora silk organza sarees graced with delicate spun-gold motifs and scalloped zari borders.'
-      },
-      'cotton-sarees': {
-        title: 'Cotton Sarees',
-        eyebrow: 'Whisper-Light Comfort',
-        description: 'Breathable handspun mulmul, Chanderi cotton-silk, and khadi sarees woven for understated everyday elegance.'
-      },
-      'bridal-sarees': {
-        title: 'Bridal Sarees',
-        eyebrow: 'Trousseau & Ceremony',
-        description: 'Regal sindoor reds, vermilion silks, and antique gold kadhua brocades crafted for the Indian bride.'
-      },
-      'festive-sarees': {
-        title: 'Festive Sarees',
-        eyebrow: 'Jewel-Toned Radiance',
-        description: 'Burnished gold tissues, peacock emeralds, and twilight brocades curated for festivals and auspicious gatherings.'
-      },
-      'bridal-collection': {
-        title: 'Bridal Collection',
-        eyebrow: 'Heirloom Trousseau',
-        description: 'Grand bridal Kanjivarams and Banarasi Katan sarees designed to be cherished across generations.'
-      },
-      'wedding-collection': {
-        title: 'Wedding Collection',
-        eyebrow: 'Ceremony & Reception',
-        description: 'Timeless silks and regal drapes curated for sangeet nights, pheras, and reception galas.'
-      },
-      'festive-collection': {
-        title: 'Festive Collection',
-        eyebrow: 'Celebration Edit',
-        description: 'Luminous tissue silks, zari brocades, and joyous heirloom palettes for every festive milestone.'
-      },
-      'royal-collection': {
-        title: 'Royal Collection',
-        eyebrow: 'Archival Luxury',
-        description: 'Collector-grade brocades and noble temple silks inspired by royal Indian palace textiles.'
-      },
-      'traditional-collection': {
-        title: 'Traditional Collection',
-        eyebrow: 'Generational Artistry',
-        description: 'Honouring classic Indian weave grammars passed down seamlessly from master weaver to connoisseur.'
-      },
-      'everyday-elegance': {
-        title: 'Everyday Elegance',
-        eyebrow: 'Grace in Subtlety',
-        description: 'Refined linen-silks, Chanderi cottons, and sage handlooms tailored for effortless daytime sophistication.'
+      'paithani-sarees': {
+        title: 'Paithani Sarees',
+        eyebrow: 'Paithan & Yeola · Godavari Valley (Maharashtra)',
+        description: 'Hand-knotted tapestry-weave silk sarees prized by royal courts, displaying jewel-toned muniya parrots, lotus blooms, and bangadi-mor peacocks.',
+        thumb: 'images/abolii-col-paithani.jpg'
       }
     },
 
     products: [
+      /* 1. MAHESHWARI SAREES */
       {
-        id: 'abolii-banarasi-01',
-        slug: 'royal-banarasi-silk-saree',
-        name: 'Royal Banarasi Silk Saree',
-        price: '₹24,500',
-        priceNum: 24500,
-        category: 'banarasi-sarees',
-        categories: ['banarasi-sarees', 'silk-sarees', 'festive-sarees'],
-        collections: ['royal-collection', 'wedding-collection', 'festive-collection'],
+        id: 'abolii-maheshwari-01',
+        slug: 'ahilya-rose-maheshwari-silk-cotton',
+        name: 'Ahilya Rose Maheshwari Silk-Cotton Saree',
+        price: '₹14,800',
+        priceNum: 14800,
+        compareAtPrice: '₹17,200',
+        craft: 'Maheshwari Reversible Bugdi Zari',
+        category: 'maheshwari-sarees',
+        categories: ['maheshwari-sarees'],
+        collections: ['maheshwari-sarees'],
         isNew: true,
         isRestocked: true,
-        onSale: false,
-        craft: 'Varanasi Kadhua Katan',
-        fabric: '100% Pure Katan Mulberry Silk',
-        weaveDetails: 'Handwoven kadhua floral jaal brocade with meenakari border detailing',
-        occasion: 'Weddings, Receptions & Heritage Celebrations',
-        length: '5.5 metres Saree + 0.9 metres Unstitched Brocade Blouse',
-        care: 'Dry clean only. Refold along fresh creases every 3 months and wrap in pure cotton muslin.',
-        availability: 'In Stock — Ships in 24–48 Hours',
-        shipping: 'Complimentary Insured Express Shipping across India',
-        colour: 'Emerald & Antique Gold',
-        description: 'Woven on traditional pit looms in Varanasi, this Royal Banarasi Silk Saree layers rich emerald-charcoal katan silk with intricate antique gold zari floral motifs and a deeply patterned pallu.',
-        images: [
-          'images/abolii-col-banarasi.jpg',
-          'images/abolii-prod-banarasi-detail.jpg',
-          'images/abolii-about-craft.jpg'
-        ],
+        onSale: true,
+        fabric: 'Maheshwari Silk-Cotton (Mercerised Chanderi-Mulberry)',
+        colour: 'Blush Sandstone & Gold',
+        occasion: 'Daytime Ceremonies, Pujas & Heritage Gatherings',
+        length: '5.5 metres + 0.9m unstitched silk-cotton blouse',
+        care: 'Gentle dry clean recommended; steam iron on silk setting and wrap in unbleached muslin.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Handwoven on Maheshwar pit looms with warp mulberry silk and breathable cotton weft, framed by the iconic reversible lahariya wave border.',
+        description: 'Featherlight rosewater Maheshwari drape luminous with fine geometric wave-zari borders inspired by Ahilyabai Fort along the Narmada riverfront.',
+        images: ['images/abolii-col-maheshwari.jpg', 'images/abolii-prod-maheshwari-detail.jpg'],
         swatches: [
-          { name: 'Emerald & Antique Gold', hex: '#1B4635', image: 'images/abolii-col-banarasi.jpg' },
-          { name: 'Royal Maroon', hex: '#6B1D2F', image: 'images/abolii-about-story.jpg' },
-          { name: 'Midnight Indigo', hex: '#1D2A44', image: 'images/abolii-ig-6.jpg' }
+          { name: 'Blush Sandstone', hex: '#D8B4A8', image: 'images/abolii-col-maheshwari.jpg' },
+          { name: 'Champagne Ivory', hex: '#E6DBC4', image: 'images/abolii-col-silk.jpg' },
+          { name: 'Sage Mist', hex: '#B8C4B8', image: 'images/abolii-col-handloom.jpg' }
         ]
       },
       {
-        id: 'abolii-kanjivaram-02',
-        slug: 'heritage-kanjivaram-saree',
-        name: 'Heritage Kanjivaram Saree',
-        price: '₹32,000',
-        priceNum: 32000,
-        category: 'kanjivaram-sarees',
-        categories: ['kanjivaram-sarees', 'silk-sarees', 'bridal-sarees'],
-        collections: ['wedding-collection', 'traditional-collection', 'bridal-collection'],
-        isNew: true,
-        isRestocked: true,
-        onSale: false,
-        craft: 'Kancheepuram Three-Ply Korvai',
-        fabric: 'Pure Mulberry Kanjivaram Silk with Tested Gold Zari',
-        weaveDetails: 'Hand-interlocked korvai temple border featuring chakra medallions and rich zari pallu',
-        occasion: 'Bridal Ceremonies, Muhurtham & Auspicious Pujas',
-        length: '5.5 metres Saree + 0.9 metres Running Zari Border Blouse',
-        care: 'Dry clean only with specialist silk care. Avoid direct perfume or steam contact on zari.',
-        availability: 'In Stock — Ships in 24–48 Hours',
-        shipping: 'Complimentary Insured Heirloom Delivery',
-        colour: 'Burgundy & Temple Gold',
-        description: 'Crafted by fourth-generation weavers of Kancheepuram, this lustrous burgundy silk Kanjivaram pairs deep jewel richness with wide antique temple borders for unmistakable regal presence.',
-        images: [
-          'images/abolii-col-kanjivaram.jpg',
-          'images/abolii-prod-kanjivaram-detail.jpg',
-          'images/abolii-ig-2.jpg'
-        ],
-        swatches: [
-          { name: 'Burgundy & Temple Gold', hex: '#5D1729', image: 'images/abolii-col-kanjivaram.jpg' },
-          { name: 'Royal Plum Purple', hex: '#4B1F60', image: 'images/abolii-prod-purple.jpg' },
-          { name: 'Forest Veranda Green', hex: '#1F4232', image: 'images/abolii-ig-2.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-bridal-03',
-        slug: 'traditional-red-bridal-saree',
-        name: 'Traditional Red Bridal Saree',
-        price: '₹42,000',
-        priceNum: 42000,
-        category: 'bridal-sarees',
-        categories: ['bridal-sarees', 'banarasi-sarees', 'silk-sarees'],
-        collections: ['bridal-collection', 'wedding-collection', 'royal-collection'],
+        id: 'abolii-maheshwari-02',
+        slug: 'narmada-sandstone-handloom-maheshwari',
+        name: 'Narmada Sandstone Handloom Maheshwari Saree',
+        price: '₹12,800',
+        priceNum: 12800,
+        compareAtPrice: '₹14,800',
+        craft: 'Maheshwari Throw-Shuttle Handloom',
+        category: 'maheshwari-sarees',
+        categories: ['maheshwari-sarees'],
+        collections: ['maheshwari-sarees'],
         isNew: true,
         isRestocked: false,
-        onSale: false,
-        craft: 'Archival Bridal Katan Brocade',
-        fabric: 'Heavyweight Pure Mulberry Katan Silk & Gold Zari',
-        weaveDetails: 'All-over teardrop zari buttis with grand shikargah & paisley woven bridal borders',
-        occasion: 'Wedding Pheras, Bridal Trousseau & Anniversary Milestones',
-        length: '5.5 metres Saree + 0.9 metres Gold-Trimmed Maroon Blouse',
-        care: 'Dry clean only. Store folded individually in acid-free muslin within the ABOLII keepsake box.',
-        availability: 'Limited Bridal Release — Ready to Ship',
-        shipping: 'Complimentary White-Glove Express Delivery',
-        colour: 'Sindoor Maroon & Gold',
-        description: 'An heirloom bridal masterpiece drenched in rich sindoor maroon and burnished gold buttis, designed to drape effortlessly under temple arches and warm wedding lamps.',
-        images: [
-          'images/abolii-about-story.jpg',
-          'images/abolii-prod-bridal-detail.jpg',
-          'images/abolii-ig-3.jpg'
-        ],
+        onSale: true,
+        fabric: 'Pure Mulberry Silk Warp & Fine Cotton Weft',
+        colour: 'Sandstone Sage & Gold',
+        occasion: 'Cultural Soirees & Daytime Celebrations',
+        length: '5.5 metres + 0.9m matching blouse',
+        care: 'Dry clean only; refold along alternate creases every few months.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Subtle checks punctuated by tiny golden ashrafi coin buttis and Narmada ripple zari borders.',
+        description: 'Crisp yet fluid Maheshwari handloom saree in sandstone sage crafted for effortless, sunlit elegance from morning rituals to evening salons.',
+        images: ['images/abolii-col-handloom.jpg', 'images/abolii-ig-4.jpg'],
         swatches: [
-          { name: 'Sindoor Maroon & Gold', hex: '#661923', image: 'images/abolii-about-story.jpg' },
-          { name: 'Antique Rosewood Flatlay', hex: '#7A202E', image: 'images/abolii-ig-3.jpg' }
+          { name: 'Sandstone Sage', hex: '#B8C4B8', image: 'images/abolii-col-handloom.jpg' },
+          { name: 'Jali Daylight', hex: '#D8DED4', image: 'images/abolii-ig-4.jpg' }
         ]
       },
       {
-        id: 'abolii-tissue-04',
-        slug: 'elegant-tissue-silk-saree',
-        name: 'Elegant Tissue Silk Saree',
+        id: 'abolii-maheshwari-03',
+        slug: 'chandrakala-ivory-zari-maheshwari',
+        name: 'Chandrakala Ivory Zari Maheshwari Silk',
         price: '₹18,500',
         priceNum: 18500,
-        category: 'silk-sarees',
-        categories: ['silk-sarees', 'festive-sarees', 'organza-sarees'],
-        collections: ['festive-collection', 'wedding-collection'],
-        isNew: true,
-        isRestocked: true,
-        onSale: false,
-        craft: 'Spun Gold Tissue Silk',
-        fabric: 'Pure Mulberry Warp with Metallic Zari Tissue Weft',
-        weaveDetails: 'Crushed liquid-gold shimmer body framed by fine botanical zari bel borders',
-        occasion: 'Sangeet Evenings, Diwali Celebrations & Daylight Weddings',
-        length: '5.5 metres Saree + 0.9 metres Gold Tissue Blouse',
-        care: 'Dry clean only. Steam lightly from reverse under cotton cloth.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Express Shipping across India',
-        colour: 'Burnished Gold',
-        description: 'Luminous pure silk-zari tissue that catches warm sunlight with every movement, adorned in delicate woven floral motifs for sunlit palace festivities.',
-        images: [
-          'images/abolii-ig-1.jpg',
-          'images/abolii-ig-5.jpg',
-          'images/abolii-col-silk.jpg'
-        ],
-        swatches: [
-          { name: 'Burnished Gold', hex: '#C99F45', image: 'images/abolii-ig-1.jpg' },
-          { name: 'Champagne Ivory', hex: '#E8DEC8', image: 'images/abolii-col-silk.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-purple-05',
-        slug: 'royal-purple-zari-saree',
-        name: 'Royal Purple Zari Saree',
-        price: '₹29,500',
-        priceNum: 29500,
-        category: 'kanjivaram-sarees',
-        categories: ['kanjivaram-sarees', 'silk-sarees', 'festive-sarees'],
-        collections: ['royal-collection', 'festive-collection', 'traditional-collection'],
+        compareAtPrice: '',
+        craft: 'Maheshwari Zari Pallu Weave',
+        category: 'maheshwari-sarees',
+        categories: ['maheshwari-sarees'],
+        collections: ['maheshwari-sarees'],
         isNew: false,
         isRestocked: true,
         onSale: false,
-        craft: 'Shot-Silk Palace Weave',
-        fabric: 'Pure Shot Mulberry Silk & Antique Zari',
-        weaveDetails: 'Regal aubergine-plum silk with crimson undertone iridescence and wide korvai zari border',
-        occasion: 'Reception Galas, Festive Evenings & Formal Celebrations',
-        length: '5.5 metres Saree + 0.9 metres Unstitched Plum Silk Blouse',
-        care: 'Dry clean only. Keep in cool dark wardrobe wrapped in breathable muslin.',
-        availability: 'In Stock — Ships in 24–48 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Royal Plum & Gold',
-        description: 'Deep aubergine mulberry silk woven with crimson shot threads that shift colour under evening light, bordered by grand temple zari medallions.',
-        images: [
-          'images/abolii-prod-purple.jpg',
-          'images/abolii-prod-kanjivaram-detail.jpg',
-          'images/abolii-col-kanjivaram.jpg'
-        ],
+        fabric: 'Pure Silk-Cotton Tissue Maheshwari',
+        colour: 'Champagne Ivory & Gold',
+        occasion: 'Engagements, Receptions & Festive Evenings',
+        length: '5.5 metres + 0.9m tissue-edged blouse',
+        care: 'Dry clean only; avoid spraying perfume directly over metallic zari pallu.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Five-stripe Panch-Dand pallu anchored by antique gold zari checks woven tightly along the border.',
+        description: 'Luminous champagne-ivory Maheshwari silk accented with temple-ghat chevron borders and airy translucence.',
+        images: ['images/abolii-col-silk.jpg', 'images/abolii-prod-silk-detail.jpg'],
         swatches: [
-          { name: 'Royal Plum & Gold', hex: '#4B1F60', image: 'images/abolii-prod-purple.jpg' },
+          { name: 'Champagne Ivory', hex: '#EAE0CE', image: 'images/abolii-col-silk.jpg' },
+          { name: 'Burnished Gold', hex: '#C99F45', image: 'images/abolii-ig-1.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-maheshwari-04',
+        slug: 'reva-bugdi-border-maheshwari-saree',
+        name: 'Reva Bugdi Border Maheshwari Saree',
+        price: '₹16,200',
+        priceNum: 16200,
+        compareAtPrice: '',
+        craft: 'Reversible Lahariya Maheshwari',
+        category: 'maheshwari-sarees',
+        categories: ['maheshwari-sarees'],
+        collections: ['maheshwari-sarees'],
+        isNew: false,
+        isRestocked: false,
+        onSale: false,
+        fabric: 'Maheshwari Katani Silk-Cotton',
+        colour: 'Warm Sand & Antique Rose',
+        occasion: 'Heritage Festivities & Family Dinners',
+        length: '5.5 metres + 0.9m unstitched blouse',
+        care: 'Dry clean only; store folded in pure cotton cloth.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Authentic bugdi (reversible border) weaving ensures identical ornamental crispness on both faces of the drape.',
+        description: 'Textural close-knit Maheshwari handloom showcasing Fort Maheshwar stone-lattice geometry reinterpreted in muted gold thread.',
+        images: ['images/abolii-prod-maheshwari-detail.jpg', 'images/abolii-col-maheshwari.jpg'],
+        swatches: [
+          { name: 'Antique Sandstone', hex: '#CBB19E', image: 'images/abolii-prod-maheshwari-detail.jpg' },
+          { name: 'Blush Rose', hex: '#DEC4BA', image: 'images/abolii-prod-rose.jpg' }
+        ]
+      },
+
+      /* 2. IRKAL SAREES */
+      {
+        id: 'abolii-irkal-01',
+        slug: 'tope-teni-kasuti-irkal-handloom',
+        name: 'Tope-Teni Kasuti Irkal Handloom Saree',
+        price: '₹16,400',
+        priceNum: 16400,
+        compareAtPrice: '₹18,900',
+        craft: 'Ilkal Tope-Teni Loop Join & Kasuti',
+        category: 'irkal-sarees',
+        categories: ['irkal-sarees'],
+        collections: ['irkal-sarees'],
+        isNew: true,
+        isRestocked: true,
+        onSale: true,
+        fabric: 'Handspun Cotton Body with Pure Silk Pallu',
+        colour: 'Midnight Indigo & Copper Sindoor',
+        occasion: 'Cultural Celebrations, Weddings & Art Galas',
+        length: '5.5 metres + 0.9m running blouse',
+        care: 'Dry clean first three washes; gentle cold wash separately thereafter, dry in shade.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Three-shuttle kondi weaving unites an indigo handloom body to a crimson silk pallu via seamless hand-twisted tope-teni loops.',
+        description: 'Classic North Karnataka Irkal heirloom pairing deep indigo drape with an earthy crimson-red chikki-paras pallu finished on wooden pit looms.',
+        images: ['images/abolii-col-irkal.jpg', 'images/abolii-prod-irkal-detail.jpg'],
+        swatches: [
+          { name: 'Midnight Indigo & Copper', hex: '#1E2C49', image: 'images/abolii-col-irkal.jpg' },
+          { name: 'Crimson Loom', hex: '#7A202E', image: 'images/abolii-prod-irkal-detail.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-irkal-02',
+        slug: 'chikki-paras-crimson-irkal-silk-cotton',
+        name: 'Chikki-Paras Crimson Irkal Silk-Cotton',
+        price: '₹15,200',
+        priceNum: 15200,
+        compareAtPrice: '',
+        craft: 'Ilkal Gomi Temple Border',
+        category: 'irkal-sarees',
+        categories: ['irkal-sarees'],
+        collections: ['irkal-sarees'],
+        isNew: true,
+        isRestocked: false,
+        onSale: false,
+        fabric: 'Pure Mercerised Cotton & Mulberry Silk',
+        colour: 'Ruby Wine & Antiqued Ochre',
+        occasion: 'Festive Mornings, Pujas & Heritage Travel',
+        length: '5.5 metres + 0.9m blouse piece',
+        care: 'Dry clean recommended; steam press gently on medium heat.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Characterised by the white-and-ochre gomi border resembling sacred jowar-grain triangles beside alternating red temple stripes.',
+        description: 'Regal crimson-maroon Irkal saree patterned with geometric gomi temple selvedges that radiate architectural Karnataka poise.',
+        images: ['images/abolii-ig-3.jpg', 'images/abolii-col-irkal.jpg'],
+        swatches: [
+          { name: 'Wine Crimson', hex: '#6F1B26', image: 'images/abolii-ig-3.jpg' },
+          { name: 'Midnight Indigo', hex: '#1E2C49', image: 'images/abolii-col-irkal.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-irkal-03',
+        slug: 'gomi-temple-border-maroon-irkal',
+        name: 'Gomi Temple Border Maroon Irkal Saree',
+        price: '₹19,800',
+        priceNum: 19800,
+        compareAtPrice: '₹22,500',
+        craft: 'Ilkal Kondi Three-Shuttle Pitloom',
+        category: 'irkal-sarees',
+        categories: ['irkal-sarees'],
+        collections: ['irkal-sarees'],
+        isNew: false,
+        isRestocked: true,
+        onSale: true,
+        fabric: 'Mercerised Handloom Silk-Cotton',
+        colour: 'Sindoor Red & Saffron Gold',
+        occasion: 'Bridal Trousseau, Sankranti & Temple Rituals',
+        length: '5.5 metres + 0.9m contrast blouse',
+        care: 'Dry clean only to preserve hand-dyed crimson silk brilliance.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Handwoven by two weavers simultaneously passing red silk shuttle threads around the warp pegs to bind the pallu organically.',
+        description: 'Authentic crimson loom-finished Irkal saree steeped in pomegranate-red depth, delicate golden borders, and breathable heirloom weight.',
+        images: ['images/abolii-prod-irkal-detail.jpg', 'images/abolii-about-loom.jpg'],
+        swatches: [
+          { name: 'Sindoor Crimson', hex: '#7A1F28', image: 'images/abolii-prod-irkal-detail.jpg' },
+          { name: 'Wine Maroon', hex: '#5E1822', image: 'images/abolii-ig-3.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-irkal-04',
+        slug: 'badami-heritage-indigo-irkal-saree',
+        name: 'Badami Heritage Indigo Irkal Saree',
+        price: '₹17,500',
+        priceNum: 17500,
+        compareAtPrice: '',
+        craft: 'Ilkal Kasuti Embroidery & Pitloom',
+        category: 'irkal-sarees',
+        categories: ['irkal-sarees'],
+        collections: ['irkal-sarees'],
+        isNew: false,
+        isRestocked: false,
+        onSale: false,
+        fabric: 'Fine Combed Cotton & Mulberry Pallu',
+        colour: 'Deep Chalukya Indigo & Rust',
+        occasion: 'Exhibitions, Sangeet Daytime & Collectors',
+        length: '5.5 metres + 0.9m blouse piece',
+        care: 'Dry clean only; store away from direct humidity.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Embellished with counted-thread Kasuti gopura motifs stitched cleanly along a deep pitloom Irkal border.',
+        description: 'Celebrating Chalukyan architectural blues paired with traditional tope-teni crimson silk pallu craftsmanship.',
+        images: ['images/abolii-about-loom.jpg', 'images/abolii-col-irkal.jpg'],
+        swatches: [
+          { name: 'Chalukya Indigo', hex: '#1D2A44', image: 'images/abolii-about-loom.jpg' },
+          { name: 'Ruby Loom', hex: '#7A202E', image: 'images/abolii-prod-irkal-detail.jpg' }
+        ]
+      },
+
+      /* 3. KANJEEVARAM SAREES */
+      {
+        id: 'abolii-kanjeevaram-01',
+        slug: 'rajwada-korvai-crimson-kanjeevaram',
+        name: 'Rajwada Korvai Crimson Kanjeevaram Saree',
+        price: '₹32,000',
+        priceNum: 32000,
+        compareAtPrice: '₹35,500',
+        craft: 'Three-Shuttle Korvai Zari',
+        category: 'kanjeevaram-sarees',
+        categories: ['kanjeevaram-sarees'],
+        collections: ['kanjeevaram-sarees'],
+        isNew: true,
+        isRestocked: true,
+        onSale: true,
+        fabric: 'Three-Ply Mulberry Kanchipuram Silk',
+        colour: 'Imperial Wine & Gold',
+        occasion: 'Bridal Muhurtham, Weddings & Receptions',
+        length: '5.5 metres + 0.9m running zari-bordered blouse',
+        care: 'Dry clean strictly; air flat before folding in soft unbleached muslin.',
+        availability: 'In Stock — Insured Heirloom Dispatch',
+        weaveDetails: 'Three-shuttle interlocked korvai weaving binds heavy antique-gold border selvedges with a rich wine-burgundy mulberry body.',
+        description: 'An opulent wine-burgundy Kanjeevaram heirloom crafted with wide temple zari borders designed for grand bridal and festive ceremonies.',
+        images: ['images/abolii-col-kanjivaram.jpg', 'images/abolii-prod-kanjivaram-detail.jpg'],
+        swatches: [
+          { name: 'Imperial Wine', hex: '#5D1729', image: 'images/abolii-col-kanjivaram.jpg' },
+          { name: 'Forest Emerald', hex: '#1B4635', image: 'images/abolii-ig-2.jpg' },
+          { name: 'Sindoor Red', hex: '#6F1B26', image: 'images/abolii-about-story.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-kanjeevaram-02',
+        slug: 'temple-chakra-antique-gold-kanjeevaram',
+        name: 'Temple Chakra Antique Gold Kanjeevaram',
+        price: '₹35,400',
+        priceNum: 35400,
+        compareAtPrice: '₹39,000',
+        craft: 'Kanjeevaram Rudraksha & Chakra Border',
+        category: 'kanjeevaram-sarees',
+        categories: ['kanjeevaram-sarees'],
+        collections: ['kanjeevaram-sarees'],
+        isNew: false,
+        isRestocked: true,
+        onSale: true,
+        fabric: 'Heavy Mulberry Silk & Tested Silver-Gold Zari',
+        colour: 'Burgundy & Copper Gold',
+        occasion: 'Temple Ceremonies & Bridal Trousseau',
+        length: '5.5 metres + 0.9m korvai blouse',
+        care: 'Professional dry cleaning only; keep packed flat with silica free cotton.',
+        availability: 'In Stock — Insured Heirloom Dispatch',
+        weaveDetails: 'Tightly intertwined chakra medallions and temple spires woven in multi-ply silk zari over deep maroon silk.',
+        description: 'Macro craftsmanship highlights gleaming circular chakra coins and delicate temple gopuram borders forged on Kancheepuram pit looms.',
+        images: ['images/abolii-prod-kanjivaram-detail.jpg', 'images/abolii-col-kanjivaram.jpg'],
+        swatches: [
+          { name: 'Temple Gold & Wine', hex: '#B08D57', image: 'images/abolii-prod-kanjivaram-detail.jpg' },
           { name: 'Deep Burgundy', hex: '#5D1729', image: 'images/abolii-col-kanjivaram.jpg' }
         ]
       },
       {
-        id: 'abolii-handloom-06',
-        slug: 'classic-handloom-saree',
-        name: 'Classic Handloom Saree',
-        price: '₹14,200',
-        priceNum: 14200,
-        category: 'handloom-sarees',
-        categories: ['handloom-sarees', 'cotton-sarees'],
-        collections: ['everyday-elegance', 'traditional-collection'],
-        isNew: true,
-        isRestocked: true,
-        onSale: false,
-        craft: 'Chanderi Throw-Shuttle Loom',
-        fabric: 'Pure Chanderi Silk-Cotton Blend',
-        weaveDetails: 'Artisan-woven petite coin buttis over a crisp translucent sage canvas with zari selvedge',
-        occasion: 'Daytime Gatherings, Intimate Ceremonies & Cultural Events',
-        length: '5.5 metres Saree + 0.9 metres Matching Sage Blouse Piece',
-        care: 'Dry clean or gentle cold hand wash inside out; dry flat in shade.',
-        availability: 'In Stock — Ready to Ship',
-        shipping: 'Complimentary Insured Shipping across India',
-        colour: 'Sage Mist & Gold',
-        description: 'Woven slowly by hand in historic Chanderi workshops, pairing featherweight breathability with understated gold selvedge grace.',
-        images: [
-          'images/abolii-col-handloom.jpg',
-          'images/abolii-ig-4.jpg',
-          'images/abolii-about-loom.jpg'
-        ],
-        swatches: [
-          { name: 'Sage Mist & Gold', hex: '#B8C4B8', image: 'images/abolii-col-handloom.jpg' },
-          { name: 'Jali Daylight Edit', hex: '#D8DED4', image: 'images/abolii-ig-4.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-golden-07',
-        slug: 'festive-golden-silk-saree',
-        name: 'Festive Golden Silk Saree',
-        price: '₹26,400',
-        priceNum: 26400,
-        category: 'festive-sarees',
-        categories: ['festive-sarees', 'silk-sarees', 'banarasi-sarees'],
-        collections: ['festive-collection', 'royal-collection'],
-        isNew: false,
-        isRestocked: true,
-        onSale: false,
-        compareAtPrice: '₹29,500',
-        craft: 'Muga-Toned Zari Brocade',
-        fabric: 'Pure Raw Mulberry Silk & Antique Gold Zari',
-        weaveDetails: 'Radiant golden ochre silk anchored by rich floral brocade bands',
-        occasion: 'Haldi Ceremonies, Diwali, Festive Pujas & Evening Soirées',
-        length: '5.5 metres Saree + 0.9 metres Antique Gold Blouse',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Ochre Gold',
-        description: 'Inspired by golden courtyard light, this festive pure silk drape showcases rich antique gold brocade craftsmanship with luminous movement.',
-        images: [
-          'images/abolii-about-craft.jpg',
-          'images/abolii-ig-1.jpg',
-          'images/abolii-ig-5.jpg'
-        ],
-        swatches: [
-          { name: 'Ochre Gold & Crimson', hex: '#C1922E', image: 'images/abolii-about-craft.jpg' },
-          { name: 'Sunlit Pallu Gold', hex: '#D4A84E', image: 'images/abolii-ig-1.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-organza-08',
-        slug: 'traditional-organza-saree',
-        name: 'Traditional Organza Saree',
-        price: '₹16,800',
-        priceNum: 16800,
-        category: 'organza-sarees',
-        categories: ['organza-sarees', 'silk-sarees'],
-        collections: ['everyday-elegance', 'festive-collection'],
-        isNew: true,
-        isRestocked: false,
-        onSale: true,
-        compareAtPrice: '₹19,200',
-        craft: 'Woven Kora Silk Organza',
-        fabric: '100% Pure Twisted Kora Organza Silk',
-        weaveDetails: 'Minimalist champagne-ivory woven body with fine zari botanical medallions',
-        occasion: 'Day Receptions, Garden Soirées & Festive Brunches',
-        length: '5.5 metres Saree + 0.9 metres Satin-Silk Under-Blouse',
-        care: 'Dry clean only. Hang or roll gently to protect crisp organza silhouette.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Champagne Ivory',
-        description: 'Effortless sculptural elegance meets heirloom detail in this champagne-ivory woven silk organza accented with quiet antique gold buttis.',
-        images: [
-          'images/abolii-col-silk.jpg',
-          'images/abolii-prod-silk-detail.jpg',
-          'images/abolii-prod-rose.jpg'
-        ],
-        swatches: [
-          { name: 'Champagne Ivory', hex: '#E6DBC4', image: 'images/abolii-col-silk.jpg' },
-          { name: 'Rosewater Champagne', hex: '#DFC6BD', image: 'images/abolii-prod-rose.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-midnight-09',
-        slug: 'midnight-brocade-banarasi-saree',
-        name: 'Midnight Brocade Banarasi Saree',
-        price: '₹27,900',
-        priceNum: 27900,
-        category: 'banarasi-sarees',
-        categories: ['banarasi-sarees', 'festive-sarees', 'wedding-collection'],
-        collections: ['royal-collection', 'wedding-collection', 'festive-collection'],
-        isNew: true,
-        isRestocked: false,
-        onSale: false,
-        craft: 'Twilight Indigo Copper Zari',
-        fabric: 'Pure Mulberry Katan Silk & Rose-Copper Zari',
-        weaveDetails: 'Intricate jangla vine patterning in warm copper zari over midnight blue silk',
-        occasion: 'Evening Receptions, Cocktail Galas & Winter Weddings',
-        length: '5.5 metres Saree + 0.9 metres Indigo Brocade Blouse',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ships in 24–48 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Midnight Blue & Copper',
-        description: 'A dramatic study in midnight indigo and glowing rose-copper zari woven across fluid pure Katan silk for candlelit evening celebrations.',
-        images: [
-          'images/abolii-ig-6.jpg',
-          'images/abolii-prod-midnight-detail.jpg',
-          'images/abolii-about-craft.jpg'
-        ],
-        swatches: [
-          { name: 'Midnight Blue & Copper', hex: '#1E2C49', image: 'images/abolii-ig-6.jpg' },
-          { name: 'Emerald Gold', hex: '#1B4635', image: 'images/abolii-col-banarasi.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-veranda-10',
-        slug: 'veranda-emerald-silk-saree',
-        name: 'Veranda Emerald Silk Saree',
+        id: 'abolii-kanjeevaram-03',
+        slug: 'vairaoosi-emerald-zari-kanjeevaram',
+        name: 'Vairaoosi Emerald Zari Kanjeevaram Saree',
         price: '₹28,900',
         priceNum: 28900,
-        category: 'festive-sarees',
-        categories: ['festive-sarees', 'kanjivaram-sarees', 'silk-sarees'],
-        collections: ['festive-collection', 'traditional-collection', 'wedding-collection'],
+        compareAtPrice: '',
+        craft: 'Kanjeevaram Vairaoosi Needle-Stripe Silk',
+        category: 'kanjeevaram-sarees',
+        categories: ['kanjeevaram-sarees'],
+        collections: ['kanjeevaram-sarees'],
         isNew: true,
-        isRestocked: true,
+        isRestocked: false,
         onSale: false,
-        craft: 'Heritage Pavilion Silk',
-        fabric: 'Pure Handwoven Mulberry Silk',
-        weaveDetails: 'Deep forest emerald body with broad heirloom antique gold zari pallu',
-        occasion: 'Mehendi, Festive Ceremonies & Family Celebrations',
-        length: '5.5 metres Saree + 0.9 metres Gold-Bordered Emerald Blouse',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ready to Ship',
-        shipping: 'Complimentary Insured Express Shipping',
-        colour: 'Forest Emerald & Gold',
-        description: 'Fluid forest-emerald pure silk punctuated with delicate woven motifs and a richly bordered zari pallu designed for graceful motion.',
-        images: [
-          'images/abolii-ig-2.jpg',
-          'images/abolii-col-banarasi.jpg',
-          'images/abolii-prod-banarasi-detail.jpg'
-        ],
+        fabric: 'Pure Mulberry Kanchipuram Silk',
+        colour: 'Peacock Forest Emerald & Gold',
+        occasion: 'Festive Receptions & Mehendi Nights',
+        length: '5.5 metres + 0.9m emerald zari blouse',
+        care: 'Dry clean only; avoid damp storage.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Hair-fine vairaoosi golden needle stripes shimmer vertically beneath sculpted temple pallu stripes.',
+        description: 'Deep colonnade-green Kanjeevaram mulberry silk catching warm sunlight through sculptural golden pallu motifs.',
+        images: ['images/abolii-ig-2.jpg', 'images/abolii-col-banarasi.jpg'],
         swatches: [
-          { name: 'Forest Emerald & Gold', hex: '#1B4734', image: 'images/abolii-ig-2.jpg' },
-          { name: 'Maroon Zari Brocade', hex: '#6B1D2F', image: 'images/abolii-ig-3.jpg' }
+          { name: 'Forest Emerald', hex: '#1B4734', image: 'images/abolii-ig-2.jpg' },
+          { name: 'Imperial Wine', hex: '#5D1729', image: 'images/abolii-col-kanjivaram.jpg' }
         ]
       },
       {
-        id: 'abolii-ivory-11',
-        slug: 'ivory-pearl-zari-border-saree',
-        name: 'Ivory Pearl Zari Border Saree',
-        price: '₹21,000',
-        priceNum: 21000,
-        category: 'silk-sarees',
-        categories: ['silk-sarees', 'handloom-sarees'],
-        collections: ['traditional-collection', 'everyday-elegance', 'wedding-collection'],
+        id: 'abolii-kanjeevaram-04',
+        slug: 'muhurtham-sindoor-bridal-kanjeevaram',
+        name: 'Muhurtham Sindoor Bridal Kanjeevaram',
+        price: '₹42,000',
+        priceNum: 42000,
+        compareAtPrice: '₹46,000',
+        craft: 'Kanjeevaram Bridal Petni & Yali Motif',
+        category: 'kanjeevaram-sarees',
+        categories: ['kanjeevaram-sarees'],
+        collections: ['kanjeevaram-sarees'],
         isNew: false,
         isRestocked: true,
         onSale: true,
-        compareAtPrice: '₹24,000',
-        craft: 'Pearl-Motif Zari Border',
-        fabric: 'Pure Tussar-Mulberry Handloom Silk',
-        weaveDetails: 'Crisp natural-dyed warm ivory silk anchored by raised paisley zari border craftsmanship',
-        occasion: 'Temple Visits, Morning Ceremonies & Cultural Galas',
-        length: '5.5 metres Saree + 0.9 metres Ivory Silk Blouse',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Warm Ivory & Pearl Gold',
-        description: 'Pure, quiet opulence expressed in luminous ivory handloom silk finished with densely embroidered antique gold paisley borders.',
-        images: [
-          'images/abolii-ig-5.jpg',
-          'images/abolii-col-silk.jpg',
-          'images/abolii-prod-silk-detail.jpg'
-        ],
+        fabric: 'Four-Ply Heavy Bridal Mulberry Silk',
+        colour: 'Sindoor Red & Heirloom Gold',
+        occasion: 'Bridal Pheras & Ceremonial Heirloom',
+        length: '5.5 metres + 0.9m heavy zari blouse',
+        care: 'Dry clean only; store in cedar-lined wooden chest or breathable muslin wrap.',
+        availability: 'Limited Atelier Edition',
+        weaveDetails: 'Petni-joined grand pallu showcasing traditional yali guardians, hamsa swans, and ceremonial kumbham motifs.',
+        description: 'Architectural sindoor-red bridal Kanjeevaram finished with heirloom zari weight intended to pass gracefully between generations.',
+        images: ['images/abolii-about-story.jpg', 'images/abolii-col-bridal.jpg'],
         swatches: [
-          { name: 'Warm Ivory & Gold', hex: '#EAE0CE', image: 'images/abolii-ig-5.jpg' },
-          { name: 'Champagne', hex: '#E3D4BC', image: 'images/abolii-col-silk.jpg' }
+          { name: 'Sindoor Red', hex: '#661923', image: 'images/abolii-about-story.jpg' },
+          { name: 'Rosewood Maroon', hex: '#7A202E', image: 'images/abolii-col-bridal.jpg' }
+        ]
+      },
+
+      /* 4. PAITHANI SAREES */
+      {
+        id: 'abolii-paithani-01',
+        slug: 'bangadi-mor-royal-mulberry-paithani',
+        name: 'Bangadi Mor Royal Mulberry Paithani Saree',
+        price: '₹38,500',
+        priceNum: 38500,
+        compareAtPrice: '₹42,000',
+        craft: 'Yeola Tapestry Interlocked Paithani',
+        category: 'paithani-sarees',
+        categories: ['paithani-sarees'],
+        collections: ['paithani-sarees'],
+        isNew: true,
+        isRestocked: true,
+        onSale: true,
+        fabric: '100% Pure Mulberry Degummed Silk',
+        colour: 'Royal Magenta-Plum & Antique Gold',
+        occasion: 'Bridal Trousseau, Ceremonies & Milestones',
+        length: '5.5 metres + 0.9m gold-bordered silk blouse',
+        care: 'Dry clean strictly; keep folded carefully wrapped in acid-free tissue and cotton.',
+        availability: 'Limited Atelier Edition',
+        weaveDetails: 'Hand-knotted oblique square-border muniya parrots and bangadi-mor medallion peacocks woven without mechanical jacquards.',
+        description: 'Signature Maharashtra Paithani bathed in deep magenta-plum silk, anchored by jewel-toned peacock roundels along a liquid-gold pallu.',
+        images: ['images/abolii-col-paithani.jpg', 'images/abolii-prod-paithani-detail.jpg'],
+        swatches: [
+          { name: 'Royal Magenta-Plum', hex: '#6E1E4A', image: 'images/abolii-col-paithani.jpg' },
+          { name: 'Peshwai Aubergine', hex: '#4B1F60', image: 'images/abolii-prod-purple.jpg' }
         ]
       },
       {
-        id: 'abolii-loom-12',
-        slug: 'crimson-loom-artisan-banarasi',
-        name: 'Crimson Loom Artisan Banarasi',
-        price: '₹36,000',
-        priceNum: 36000,
-        category: 'bridal-sarees',
-        categories: ['bridal-sarees', 'banarasi-sarees', 'handloom-sarees'],
-        collections: ['bridal-collection', 'royal-collection', 'traditional-collection'],
+        id: 'abolii-paithani-02',
+        slug: 'asavali-lotus-peacock-pallu-paithani',
+        name: 'Asavali Lotus Peacock Pallu Paithani',
+        price: '₹44,500',
+        priceNum: 44500,
+        compareAtPrice: '',
+        craft: 'Paithani Tapestry Weave (No Mechanical Jacquard)',
+        category: 'paithani-sarees',
+        categories: ['paithani-sarees'],
+        collections: ['paithani-sarees'],
+        isNew: true,
+        isRestocked: false,
+        onSale: false,
+        fabric: 'Pure Mulberry Katan Silk & Tested Gold Zari',
+        colour: 'Deep Mulberry Violet & Polychrome Zari',
+        occasion: 'Bridal Sangeet, Receptions & Collectors Edit',
+        length: '5.5 metres + 0.9m Paithani bordered blouse',
+        care: 'Dry clean strictly; preserve away from sunlight and metal hangers.',
+        availability: 'Limited Atelier Edition',
+        weaveDetails: 'Intricate polychrome tapestry technique using tiny bamboo tillis to interlock ruby, emerald, and gold silk wefts by hand.',
+        description: 'Macro study of blooming pink lotus petals and crowned dancing peacocks shimmering across a spun-gold Paithani pallu.',
+        images: ['images/abolii-prod-paithani-detail.jpg', 'images/abolii-col-paithani.jpg'],
+        swatches: [
+          { name: 'Mulberry Violet', hex: '#4F1B3F', image: 'images/abolii-prod-paithani-detail.jpg' },
+          { name: 'Royal Magenta', hex: '#6E1E4A', image: 'images/abolii-col-paithani.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-paithani-03',
+        slug: 'peshwai-aubergine-gold-border-paithani',
+        name: 'Peshwai Aubergine Gold-Border Paithani',
+        price: '₹36,800',
+        priceNum: 36800,
+        compareAtPrice: '₹40,500',
+        craft: 'Yeola Narali & Muniya Border Paithani',
+        category: 'paithani-sarees',
+        categories: ['paithani-sarees'],
+        collections: ['paithani-sarees'],
+        isNew: false,
+        isRestocked: true,
+        onSale: true,
+        fabric: 'Pure Mulberry Silk',
+        colour: 'Peshwai Aubergine & Antique Zari',
+        occasion: 'Weddings, Naming Ceremonies & Gudi Padwa',
+        length: '5.5 metres + 0.9m silk blouse piece',
+        care: 'Dry clean only; unwrap quarterly to air the silk fibres.',
+        availability: 'In Stock — Insured Heirloom Dispatch',
+        weaveDetails: 'Aubergine shot-silk warp interwoven with delicate narali coconut borders and gleaming hand-knotted coin motifs.',
+        description: 'Luminous Peshwai aubergine-violet Paithani celebrating centuries of Maratha royal textile patronage with timeless dignity.',
+        images: ['images/abolii-prod-purple.jpg', 'images/abolii-prod-paithani-detail.jpg'],
+        swatches: [
+          { name: 'Peshwai Aubergine', hex: '#4B1F60', image: 'images/abolii-prod-purple.jpg' },
+          { name: 'Royal Magenta', hex: '#6E1E4A', image: 'images/abolii-col-paithani.jpg' }
+        ]
+      },
+      {
+        id: 'abolii-paithani-04',
+        slug: 'soneri-sunset-zari-buttah-paithani',
+        name: 'Soneri Sunset Zari Buttah Paithani Saree',
+        price: '₹39,900',
+        priceNum: 39900,
+        compareAtPrice: '',
+        craft: 'Paithan Tissue & Gold Zari Buttah',
+        category: 'paithani-sarees',
+        categories: ['paithani-sarees'],
+        collections: ['paithani-sarees'],
         isNew: false,
         isRestocked: false,
         onSale: false,
-        craft: 'Single-Shuttle Atelier Weave',
-        fabric: 'Hand-reeled Pure Mulberry Silk & Tested Gold Zari',
-        weaveDetails: 'Over 180 artisan loom hours creating dense floral vines in pure crimson and antique gold',
-        occasion: 'Bridal Trousseau, Heirloom Collector’s Piece',
-        length: '5.5 metres Saree + 0.9 metres Artisan Woven Blouse',
-        care: 'Dry clean only. Store in breathable muslin.',
-        availability: 'Atelier Piece — Ships in 48 Hours',
-        shipping: 'Complimentary Insured Delivery',
-        colour: 'Crimson & Antique Gold',
-        description: 'A tribute to the master weavers of India, woven directly on traditional wooden throw-shuttle looms in deep festive crimson and real-feel zari.',
-        images: [
-          'images/abolii-about-loom.jpg',
-          'images/abolii-ig-3.jpg',
-          'images/abolii-col-bridal.jpg'
-        ],
+        fabric: 'Pure Mulberry Silk & Burnished Gold Zari',
+        colour: 'Soneri Gold & Marigold',
+        occasion: 'Haldi, Diwali Celebrations & Festive Receptions',
+        length: '5.5 metres + 0.9m gold-bordered blouse',
+        care: 'Dry clean only; fold inside unbleached soft cotton bag.',
+        availability: 'In Stock — Ships within 24–48 hrs',
+        weaveDetails: 'Shining gold-threaded silk body punctuated by rhythmic floral buttis leading to a traditional kalas-phool pallu.',
+        description: 'Warm burnished-gold Paithani silhouette that catches chandelier light across grand celebrations and evening ceremonies.',
+        images: ['images/abolii-ig-1.jpg', 'images/abolii-prod-paithani-detail.jpg'],
         swatches: [
-          { name: 'Crimson & Antique Gold', hex: '#8A1C2A', image: 'images/abolii-about-loom.jpg' },
-          { name: 'Deep Bridal Maroon', hex: '#631823', image: 'images/abolii-col-bridal.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-cotton-13',
-        slug: 'heirloom-chanderi-cotton-saree',
-        name: 'Heirloom Chanderi Cotton Saree',
-        price: '₹8,900',
-        priceNum: 8900,
-        category: 'cotton-sarees',
-        categories: ['cotton-sarees', 'handloom-sarees'],
-        collections: ['everyday-elegance', 'traditional-collection'],
-        isNew: false,
-        isRestocked: true,
-        onSale: true,
-        compareAtPrice: '₹10,500',
-        craft: 'Handspun Mulmul & Chanderi Border',
-        fabric: '100% Organic Handspun Chanderi Cotton with Zari Edge',
-        weaveDetails: 'Featherlight airy drape with fine woven golden geometric temples along the hem',
-        occasion: 'Everyday Elegance, Summer Gatherings & Atelier Visits',
-        length: '5.5 metres Saree + 0.9 metres Handloom Cotton Blouse',
-        care: 'Gentle hand wash in mild silk detergent or dry clean.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Sandstone Ivory',
-        description: 'Breathable handspun cotton woven to linger lightly in tropical warmth, finished with an understated strip of gold Chanderi zari.',
-        images: [
-          'images/abolii-ig-4.jpg',
-          'images/abolii-col-handloom.jpg',
-          'images/abolii-col-silk.jpg'
-        ],
-        swatches: [
-          { name: 'Sandstone Sage', hex: '#C7CFC3', image: 'images/abolii-ig-4.jpg' },
-          { name: 'Warm Cream', hex: '#EFE6D8', image: 'images/abolii-col-silk.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-rose-14',
-        slug: 'blush-champagne-organza-saree',
-        name: 'Blush Champagne Organza Saree',
-        price: '₹15,400',
-        priceNum: 15400,
-        category: 'organza-sarees',
-        categories: ['organza-sarees', 'everyday-elegance', 'cotton-sarees'],
-        collections: ['everyday-elegance', 'festive-collection'],
-        isNew: false,
-        isRestocked: true,
-        onSale: true,
-        compareAtPrice: '₹18,000',
-        craft: 'Whisper-Sheer Silk Organza',
-        fabric: 'Pure Mulberry Organza Silk',
-        weaveDetails: 'Warm rosewater-blush sheer organza dotted with muted woven floral motifs',
-        occasion: 'Day Celebrations, Engagement Brunches & Evening Tea',
-        length: '5.5 metres Saree + 0.9 metres Matching Blouse Piece',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ships in 24 Hours',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Blush Champagne',
-        description: 'Airy rose-kissed champagne silk organza woven for effortless grace and poetic movement under natural daylight.',
-        images: [
-          'images/abolii-prod-rose.jpg',
-          'images/abolii-ig-5.jpg',
-          'images/abolii-col-silk.jpg'
-        ],
-        swatches: [
-          { name: 'Blush Champagne', hex: '#DEC4BA', image: 'images/abolii-prod-rose.jpg' },
-          { name: 'Ivory Silk', hex: '#EAE0CE', image: 'images/abolii-col-silk.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-brocade-15',
-        slug: 'royal-jasmine-banarasi-edit',
-        name: 'Royal Jasmine Banarasi Edit',
-        price: '₹31,200',
-        priceNum: 31200,
-        category: 'banarasi-sarees',
-        categories: ['banarasi-sarees', 'bridal-sarees', 'royal-collection'],
-        collections: ['royal-collection', 'bridal-collection'],
-        isNew: false,
-        isRestocked: true,
-        onSale: false,
-        craft: 'Kadhua Jangla Zari',
-        fabric: 'Pure Katan Mulberry Silk',
-        weaveDetails: 'All-over botanical kadhua vine weave in rich wine maroon and dull gold zari',
-        occasion: 'Weddings, Trousseau Gifting & Heritage Ceremonies',
-        length: '5.5 metres Saree + 0.9 metres Brocade Blouse Piece',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ships in 24–48 Hours',
-        shipping: 'Complimentary Insured Heirloom Delivery',
-        colour: 'Wine Maroon & Gold',
-        description: 'Adorned across its entire length in hand-woven antique gold botanical vines over luminous wine silk — quintessential Varanasi luxury.',
-        images: [
-          'images/abolii-ig-3.jpg',
-          'images/abolii-col-bridal.jpg',
-          'images/abolii-about-craft.jpg'
-        ],
-        swatches: [
-          { name: 'Wine Maroon & Gold', hex: '#5E1822', image: 'images/abolii-ig-3.jpg' },
-          { name: 'Bridal Crimson', hex: '#6F1B26', image: 'images/abolii-col-bridal.jpg' }
-        ]
-      },
-      {
-        id: 'abolii-craft-16',
-        slug: 'atelier-heritage-silk-trio-saree',
-        name: 'Atelier Heritage Zari Saree',
-        price: '₹23,800',
-        priceNum: 23800,
-        category: 'handloom-sarees',
-        categories: ['handloom-sarees', 'silk-sarees', 'festive-sarees'],
-        collections: ['traditional-collection', 'festive-collection'],
-        isNew: false,
-        isRestocked: true,
-        onSale: false,
-        craft: 'Heirloom Zari Pallu Weave',
-        fabric: 'Pure Mulberry Handloom Silk',
-        weaveDetails: 'Deep wine silk paired with peacock motif gold zari pallu woven in small artisan batches',
-        occasion: 'Festive Dinners, Milestone Celebrations & Cultural Ceremonies',
-        length: '5.5 metres Saree + 0.9 metres Unstitched Silk Blouse',
-        care: 'Dry clean only.',
-        availability: 'In Stock — Ready to Ship',
-        shipping: 'Complimentary Insured Shipping',
-        colour: 'Wine & Burnished Gold',
-        description: 'Hand-selected from our master weaver archives, showcasing classical Indian peacock motifs spun in glowing antique gold zari.',
-        images: [
-          'images/abolii-about-craft.jpg',
-          'images/abolii-about-loom.jpg',
-          'images/abolii-ig-5.jpg'
-        ],
-        swatches: [
-          { name: 'Wine & Burnished Gold', hex: '#731A26', image: 'images/abolii-about-craft.jpg' },
-          { name: 'Ochre Silk', hex: '#B98D32', image: 'images/abolii-ig-1.jpg' }
+          { name: 'Soneri Gold', hex: '#C99F45', image: 'images/abolii-ig-1.jpg' },
+          { name: 'Mulberry Violet', hex: '#4F1B3F', image: 'images/abolii-prod-paithani-detail.jpg' }
         ]
       }
     ]
   };
 
-  window.ABOLII_CATALOG = CATALOG;
-})();
+  root.ABOLII_CATALOG = CATALOG;
+})(typeof window !== 'undefined' ? window : globalThis);

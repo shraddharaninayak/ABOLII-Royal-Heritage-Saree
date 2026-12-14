@@ -12,730 +12,752 @@
 
   /* Demonstration Catalogue — Clearly Organised for Future Inventory Replacement */
   var SHOP_ALL_CATEGORIES = [
-    { key: 'all', label: 'All Sarees', thumb: '../images/abolii-collage-duo.jpg' },
-    { key: 'new-arrivals', label: 'New Arrivals', thumb: '../images/abolii-ig-1.jpg' },
-    { key: 'bestsellers', label: 'Bestsellers', thumb: '../images/abolii-col-kanjivaram.jpg' },
-    { key: 'banarasi-sarees', label: 'Banarasi Sarees', thumb: '../images/abolii-col-banarasi.jpg' },
-    { key: 'kanjivaram-sarees', label: 'Kanjivaram Sarees', thumb: '../images/abolii-prod-kanjivaram-detail.jpg' },
-    { key: 'paithani-sarees', label: 'Paithani Sarees', thumb: '../images/abolii-prod-purple.jpg' },
-    { key: 'chanderi-sarees', label: 'Chanderi Sarees', thumb: '../images/abolii-ig-4.jpg' },
-    { key: 'handloom-sarees', label: 'Handloom Sarees', thumb: '../images/abolii-col-handloom.jpg' },
-    { key: 'bridal-sarees', label: 'Bridal Sarees', thumb: '../images/abolii-col-bridal.jpg' },
-    { key: 'festive-sarees', label: 'Festive Sarees', thumb: '../images/abolii-collage-festive-group.jpg' }
-  ];
+    {
+        "key": "all",
+        "label": "All Sarees",
+        "thumb": "../images/abolii-collage-duo.jpg"
+    },
+    {
+        "key": "maheshwari-sarees",
+        "label": "Maheshwari Sarees",
+        "thumb": "../images/abolii-col-maheshwari.jpg"
+    },
+    {
+        "key": "irkal-sarees",
+        "label": "Irkal Sarees",
+        "thumb": "../images/abolii-col-irkal.jpg"
+    },
+    {
+        "key": "kanjeevaram-sarees",
+        "label": "Kanjeevaram Sarees",
+        "thumb": "../images/abolii-col-kanjivaram.jpg"
+    },
+    {
+        "key": "paithani-sarees",
+        "label": "Paithani Sarees",
+        "thumb": "../images/abolii-col-paithani.jpg"
+    }
+];
 
   var SHOP_ALL_PRODUCTS = [
     {
-      id: 'abolii-banarasi-01',
-      pdpId: 'abolii-banarasi-01',
-      name: 'Royal Banarasi Silk Saree',
-      price: '₹24,500',
-      priceNum: 24500,
-      compareAtPrice: '₹28,000',
-      compareAtNum: 28000,
-      badge: 'Bestseller',
-      badgeType: 'default',
-      category: 'banarasi-sarees',
-      categories: ['banarasi-sarees', 'festive-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Wedding & Reception',
-      region: 'Varanasi (UP)',
-      colour: 'Emerald & Antique Gold',
-      colourFamily: 'Emerald Green',
-      length: '5.5m Saree + 0.9m Brocade Blouse',
-      description: 'Woven on traditional Varanasi pit looms pairing emerald katan silk with antique gold floral kadhua brocade.',
-      images: ['../images/abolii-col-banarasi.jpg', '../images/abolii-prod-banarasi-detail.jpg'],
-      swatches: [
-        { name: 'Emerald & Antique Gold', hex: '#1B4635', image: '../images/abolii-col-banarasi.jpg' },
-        { name: 'Royal Maroon', hex: '#6B1D2F', image: '../images/abolii-about-story.jpg' },
-        { name: 'Midnight Indigo', hex: '#1D2A44', image: '../images/abolii-ig-6.jpg' }
-      ]
+        "id": "abolii-maheshwari-01",
+        "pdpId": "abolii-maheshwari-01",
+        "name": "Ahilya Rose Maheshwari Silk-Cotton Saree",
+        "price": "₹14,800",
+        "priceNum": 14800,
+        "compareAtPrice": "₹17,200",
+        "compareAtNum": 17200,
+        "badge": "Save 14%",
+        "badgeType": "sale",
+        "category": "maheshwari-sarees",
+        "categories": [
+            "maheshwari-sarees"
+        ],
+        "isNew": true,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Silk-Cotton",
+        "weave": "Maheshwari Reversible Bugdi Zari",
+        "occasion": "Daytime Ceremonies",
+        "region": "Maheshwar (MP)",
+        "colour": "Blush Sandstone & Gold",
+        "colourFamily": "Blush Rose",
+        "length": "5.5 metres + 0.9m unstitched silk-cotton blouse",
+        "description": "Featherlight rosewater Maheshwari drape luminous with fine geometric wave-zari borders inspired by Ahilyabai Fort along the Narmada riverfront.",
+        "images": [
+            "../images/abolii-col-maheshwari.jpg",
+            "../images/abolii-prod-maheshwari-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Blush Sandstone",
+                "hex": "#D8B4A8",
+                "image": "../images/abolii-col-maheshwari.jpg"
+            },
+            {
+                "name": "Champagne Ivory",
+                "hex": "#E6DBC4",
+                "image": "../images/abolii-col-silk.jpg"
+            },
+            {
+                "name": "Sage Mist",
+                "hex": "#B8C4B8",
+                "image": "../images/abolii-col-handloom.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-kanjivaram-02',
-      pdpId: 'abolii-kanjivaram-02',
-      name: 'Traditional Kanjivaram Saree',
-      price: '₹32,000',
-      priceNum: 32000,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'kanjivaram-sarees',
-      categories: ['kanjivaram-sarees', 'bridal-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Kanjivaram Korvai',
-      occasion: 'Bridal & Pheras',
-      region: 'Kancheepuram (TN)',
-      colour: 'Burgundy & Temple Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Korvai Blouse',
-      description: 'Three-ply pure mulberry silk crafted in Kancheepuram with interlocked temple zari borders.',
-      images: ['../images/abolii-col-kanjivaram.jpg', '../images/abolii-prod-kanjivaram-detail.jpg'],
-      swatches: [
-        { name: 'Burgundy & Temple Gold', hex: '#5D1729', image: '../images/abolii-col-kanjivaram.jpg' },
-        { name: 'Royal Plum', hex: '#4B1F60', image: '../images/abolii-prod-purple.jpg' },
-        { name: 'Forest Veranda Green', hex: '#1F4232', image: '../images/abolii-ig-2.jpg' }
-      ]
+        "id": "abolii-maheshwari-02",
+        "pdpId": "abolii-maheshwari-02",
+        "name": "Narmada Sandstone Handloom Maheshwari Saree",
+        "price": "₹12,800",
+        "priceNum": 12800,
+        "compareAtPrice": "₹14,800",
+        "compareAtNum": 14800,
+        "badge": "Save 14%",
+        "badgeType": "sale",
+        "category": "maheshwari-sarees",
+        "categories": [
+            "maheshwari-sarees"
+        ],
+        "isNew": true,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Maheshwari Throw-Shuttle Handloom",
+        "occasion": "Cultural Soirees & Daytime Celebrations",
+        "region": "Maheshwar (MP)",
+        "colour": "Sandstone Sage & Gold",
+        "colourFamily": "Blush Rose",
+        "length": "5.5 metres + 0.9m matching blouse",
+        "description": "Crisp yet fluid Maheshwari handloom saree in sandstone sage crafted for effortless, sunlit elegance from morning rituals to evening salons.",
+        "images": [
+            "../images/abolii-col-handloom.jpg",
+            "../images/abolii-ig-4.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Sandstone Sage",
+                "hex": "#B8C4B8",
+                "image": "../images/abolii-col-handloom.jpg"
+            },
+            {
+                "name": "Jali Daylight",
+                "hex": "#D8DED4",
+                "image": "../images/abolii-ig-4.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-paithani-01',
-      pdpId: 'abolii-purple-05',
-      name: 'Elegant Paithani Saree',
-      price: '₹34,500',
-      priceNum: 34500,
-      compareAtPrice: '₹39,000',
-      compareAtNum: 39000,
-      badge: 'Save 12%',
-      badgeType: 'sale',
-      category: 'paithani-sarees',
-      categories: ['paithani-sarees', 'festive-sarees', 'bridal-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'Limited Atelier Edition',
-      fabric: 'Mulberry Silk',
-      weave: 'Paithani Mor-Bangadi',
-      occasion: 'Wedding & Reception',
-      region: 'Paithan (MH)',
-      colour: 'Royal Plum & Zari',
-      colourFamily: 'Royal Plum',
-      length: '5.5m Saree + 0.9m Zari Border Blouse',
-      description: 'Hand-tapestried Paithani mulberry silk adorned with auspicious peacock pallus and bangadi-mor borders.',
-      images: ['../images/abolii-prod-purple.jpg', '../images/abolii-prod-kanjivaram-detail.jpg'],
-      swatches: [
-        { name: 'Royal Plum & Zari', hex: '#4B1F60', image: '../images/abolii-prod-purple.jpg' },
-        { name: 'Deep Burgundy', hex: '#6B1D2F', image: '../images/abolii-col-kanjivaram.jpg' }
-      ]
+        "id": "abolii-maheshwari-03",
+        "pdpId": "abolii-maheshwari-03",
+        "name": "Chandrakala Ivory Zari Maheshwari Silk",
+        "price": "₹18,500",
+        "priceNum": 18500,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "Artisan Edit",
+        "badgeType": "default",
+        "category": "maheshwari-sarees",
+        "categories": [
+            "maheshwari-sarees"
+        ],
+        "isNew": false,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Tissue Silk",
+        "weave": "Maheshwari Zari Pallu Weave",
+        "occasion": "Engagements",
+        "region": "Maheshwar (MP)",
+        "colour": "Champagne Ivory & Gold",
+        "colourFamily": "Warm Ivory",
+        "length": "5.5 metres + 0.9m tissue-edged blouse",
+        "description": "Luminous champagne-ivory Maheshwari silk accented with temple-ghat chevron borders and airy translucence.",
+        "images": [
+            "../images/abolii-col-silk.jpg",
+            "../images/abolii-prod-silk-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Champagne Ivory",
+                "hex": "#EAE0CE",
+                "image": "../images/abolii-col-silk.jpg"
+            },
+            {
+                "name": "Burnished Gold",
+                "hex": "#C99F45",
+                "image": "../images/abolii-ig-1.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-chanderi-01',
-      pdpId: 'abolii-handloom-06',
-      name: 'Heritage Chanderi Saree',
-      price: '₹12,800',
-      priceNum: 12800,
-      compareAtPrice: '₹14,800',
-      compareAtNum: 14800,
-      badge: 'Bestseller',
-      badgeType: 'default',
-      category: 'chanderi-sarees',
-      categories: ['chanderi-sarees', 'handloom-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Chanderi Silk-Cotton',
-      weave: 'Chanderi Phekwa',
-      occasion: 'Daytime Elegance',
-      region: 'Chanderi (MP)',
-      colour: 'Sandstone Sage',
-      colourFamily: 'Sage Mist',
-      length: '5.5m Saree + 0.9m Matching Blouse',
-      description: 'Whisper-light Chanderi silk-cotton handwoven on throw-shuttle looms with petite golden coin buttis.',
-      images: ['../images/abolii-ig-4.jpg', '../images/abolii-col-handloom.jpg'],
-      swatches: [
-        { name: 'Sandstone Sage', hex: '#B8C4B8', image: '../images/abolii-ig-4.jpg' },
-        { name: 'Warm Cream', hex: '#EAE0CE', image: '../images/abolii-col-silk.jpg' }
-      ]
+        "id": "abolii-maheshwari-04",
+        "pdpId": "abolii-maheshwari-04",
+        "name": "Reva Bugdi Border Maheshwari Saree",
+        "price": "₹16,200",
+        "priceNum": 16200,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "Artisan Edit",
+        "badgeType": "default",
+        "category": "maheshwari-sarees",
+        "categories": [
+            "maheshwari-sarees"
+        ],
+        "isNew": false,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Silk-Cotton",
+        "weave": "Reversible Lahariya Maheshwari",
+        "occasion": "Heritage Festivities & Family Dinners",
+        "region": "Maheshwar (MP)",
+        "colour": "Warm Sand & Antique Rose",
+        "colourFamily": "Blush Rose",
+        "length": "5.5 metres + 0.9m unstitched blouse",
+        "description": "Textural close-knit Maheshwari handloom showcasing Fort Maheshwar stone-lattice geometry reinterpreted in muted gold thread.",
+        "images": [
+            "../images/abolii-prod-maheshwari-detail.jpg",
+            "../images/abolii-col-maheshwari.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Antique Sandstone",
+                "hex": "#CBB19E",
+                "image": "../images/abolii-prod-maheshwari-detail.jpg"
+            },
+            {
+                "name": "Blush Rose",
+                "hex": "#DEC4BA",
+                "image": "../images/abolii-prod-rose.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-handloom-06',
-      pdpId: 'abolii-handloom-06',
-      name: 'Classic Handloom Saree',
-      price: '₹14,200',
-      priceNum: 14200,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'handloom-sarees',
-      categories: ['handloom-sarees', 'chanderi-sarees'],
-      isNew: true,
-      bestseller: false,
-      availability: 'In Stock',
-      fabric: 'Handspun Cotton',
-      weave: 'Handloom Throw-Shuttle',
-      occasion: 'Daytime Elegance',
-      region: 'Chanderi (MP)',
-      colour: 'Sage Mist & Gold',
-      colourFamily: 'Sage Mist',
-      length: '5.5m Saree + 0.9m Handloom Blouse',
-      description: 'Breathable handloom weave crafted by regional artisans with a subtle zari temple selvedge.',
-      images: ['../images/abolii-col-handloom.jpg', '../images/abolii-about-loom.jpg'],
-      swatches: [
-        { name: 'Sage Mist & Gold', hex: '#B8C4B8', image: '../images/abolii-col-handloom.jpg' },
-        { name: 'Jali Daylight', hex: '#D8DED4', image: '../images/abolii-ig-4.jpg' }
-      ]
+        "id": "abolii-irkal-01",
+        "pdpId": "abolii-irkal-01",
+        "name": "Tope-Teni Kasuti Irkal Handloom Saree",
+        "price": "₹16,400",
+        "priceNum": 16400,
+        "compareAtPrice": "₹18,900",
+        "compareAtNum": 18900,
+        "badge": "Save 13%",
+        "badgeType": "sale",
+        "category": "irkal-sarees",
+        "categories": [
+            "irkal-sarees"
+        ],
+        "isNew": true,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Cotton-Silk",
+        "weave": "Ilkal Tope-Teni Loop Join & Kasuti",
+        "occasion": "Cultural Celebrations",
+        "region": "Ilkal (KA)",
+        "colour": "Midnight Indigo & Copper Sindoor",
+        "colourFamily": "Midnight Indigo",
+        "length": "5.5 metres + 0.9m running blouse",
+        "description": "Classic North Karnataka Irkal heirloom pairing deep indigo drape with an earthy crimson-red chikki-paras pallu finished on wooden pit looms.",
+        "images": [
+            "../images/abolii-col-irkal.jpg",
+            "../images/abolii-prod-irkal-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Midnight Indigo & Copper",
+                "hex": "#1E2C49",
+                "image": "../images/abolii-col-irkal.jpg"
+            },
+            {
+                "name": "Crimson Loom",
+                "hex": "#7A202E",
+                "image": "../images/abolii-prod-irkal-detail.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-organza-08',
-      pdpId: 'abolii-organza-08',
-      name: 'Designer Organza Saree',
-      price: '₹16,800',
-      priceNum: 16800,
-      compareAtPrice: '₹19,500',
-      compareAtNum: 19500,
-      badge: 'Save 14%',
-      badgeType: 'sale',
-      category: 'festive-sarees',
-      categories: ['festive-sarees', 'chanderi-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Kora Organza',
-      weave: 'Chanderi Phekwa',
-      occasion: 'Sangeet & Evening',
-      region: 'Chanderi (MP)',
-      colour: 'Blush Champagne',
-      colourFamily: 'Blush Rose',
-      length: '5.5m Saree + 0.9m Satin-Silk Blouse',
-      description: 'Sculptural translucent silk organza with rosewater undertones and fine scalloped antique zari motifs.',
-      images: ['../images/abolii-prod-rose.jpg', '../images/abolii-col-silk.jpg'],
-      swatches: [
-        { name: 'Blush Champagne', hex: '#DEC4BA', image: '../images/abolii-prod-rose.jpg' },
-        { name: 'Champagne Ivory', hex: '#E6DBC4', image: '../images/abolii-col-silk.jpg' }
-      ]
+        "id": "abolii-irkal-02",
+        "pdpId": "abolii-irkal-02",
+        "name": "Chikki-Paras Crimson Irkal Silk-Cotton",
+        "price": "₹15,200",
+        "priceNum": 15200,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "New In",
+        "badgeType": "default",
+        "category": "irkal-sarees",
+        "categories": [
+            "irkal-sarees"
+        ],
+        "isNew": true,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Silk-Cotton",
+        "weave": "Ilkal Gomi Temple Border",
+        "occasion": "Festive Mornings",
+        "region": "Ilkal (KA)",
+        "colour": "Ruby Wine & Antiqued Ochre",
+        "colourFamily": "Sindoor Maroon",
+        "length": "5.5 metres + 0.9m blouse piece",
+        "description": "Regal crimson-maroon Irkal saree patterned with geometric gomi temple selvedges that radiate architectural Karnataka poise.",
+        "images": [
+            "../images/abolii-ig-3.jpg",
+            "../images/abolii-col-irkal.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Wine Crimson",
+                "hex": "#6F1B26",
+                "image": "../images/abolii-ig-3.jpg"
+            },
+            {
+                "name": "Midnight Indigo",
+                "hex": "#1E2C49",
+                "image": "../images/abolii-col-irkal.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-bridal-03',
-      pdpId: 'abolii-bridal-03',
-      name: 'Bridal Zari Saree',
-      price: '₹42,000',
-      priceNum: 42000,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Bridal Edit',
-      badgeType: 'default',
-      category: 'bridal-sarees',
-      categories: ['bridal-sarees', 'banarasi-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'Limited Atelier Edition',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Bridal & Pheras',
-      region: 'Varanasi (UP)',
-      colour: 'Sindoor Maroon & Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Gold-Trimmed Blouse',
-      description: 'Heirloom bridal sindoor maroon silk brocade woven densely in teardrop gold zari buttis.',
-      images: ['../images/abolii-col-bridal.jpg', '../images/abolii-prod-bridal-detail.jpg'],
-      swatches: [
-        { name: 'Sindoor Maroon', hex: '#661923', image: '../images/abolii-col-bridal.jpg' },
-        { name: 'Crimson Flatlay', hex: '#7A202E', image: '../images/abolii-about-story.jpg' }
-      ]
+        "id": "abolii-irkal-03",
+        "pdpId": "abolii-irkal-03",
+        "name": "Gomi Temple Border Maroon Irkal Saree",
+        "price": "₹19,800",
+        "priceNum": 19800,
+        "compareAtPrice": "₹22,500",
+        "compareAtNum": 22500,
+        "badge": "Save 12%",
+        "badgeType": "sale",
+        "category": "irkal-sarees",
+        "categories": [
+            "irkal-sarees"
+        ],
+        "isNew": false,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Silk-Cotton",
+        "weave": "Ilkal Kondi Three-Shuttle Pitloom",
+        "occasion": "Bridal Trousseau",
+        "region": "Ilkal (KA)",
+        "colour": "Sindoor Red & Saffron Gold",
+        "colourFamily": "Burnished Gold",
+        "length": "5.5 metres + 0.9m contrast blouse",
+        "description": "Authentic crimson loom-finished Irkal saree steeped in pomegranate-red depth, delicate golden borders, and breathable heirloom weight.",
+        "images": [
+            "../images/abolii-prod-irkal-detail.jpg",
+            "../images/abolii-about-loom.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Sindoor Crimson",
+                "hex": "#7A1F28",
+                "image": "../images/abolii-prod-irkal-detail.jpg"
+            },
+            {
+                "name": "Wine Maroon",
+                "hex": "#5E1822",
+                "image": "../images/abolii-ig-3.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-tissue-04',
-      pdpId: 'abolii-tissue-04',
-      name: 'Festive Silk Saree',
-      price: '₹18,500',
-      priceNum: 18500,
-      compareAtPrice: '₹21,000',
-      compareAtNum: 21000,
-      badge: 'Save 12%',
-      badgeType: 'sale',
-      category: 'festive-sarees',
-      categories: ['festive-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Tissue Silk',
-      weave: 'Zari Tissue',
-      occasion: 'Festive & Puja',
-      region: 'Varanasi (UP)',
-      colour: 'Burnished Gold',
-      colourFamily: 'Burnished Gold',
-      length: '5.5m Saree + 0.9m Tissue Blouse',
-      description: 'Luminous liquid-gold tissue silk framed by fine botanical zari bel borders for radiant celebrations.',
-      images: ['../images/abolii-ig-1.jpg', '../images/abolii-prod-silk-detail.jpg'],
-      swatches: [
-        { name: 'Burnished Gold', hex: '#C99F45', image: '../images/abolii-ig-1.jpg' },
-        { name: 'Champagne Ivory', hex: '#E8DEC8', image: '../images/abolii-col-silk.jpg' }
-      ]
+        "id": "abolii-irkal-04",
+        "pdpId": "abolii-irkal-04",
+        "name": "Badami Heritage Indigo Irkal Saree",
+        "price": "₹17,500",
+        "priceNum": 17500,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "Artisan Edit",
+        "badgeType": "default",
+        "category": "irkal-sarees",
+        "categories": [
+            "irkal-sarees"
+        ],
+        "isNew": false,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Ilkal Kasuti Embroidery & Pitloom",
+        "occasion": "Exhibitions",
+        "region": "Ilkal (KA)",
+        "colour": "Deep Chalukya Indigo & Rust",
+        "colourFamily": "Midnight Indigo",
+        "length": "5.5 metres + 0.9m blouse piece",
+        "description": "Celebrating Chalukyan architectural blues paired with traditional tope-teni crimson silk pallu craftsmanship.",
+        "images": [
+            "../images/abolii-about-loom.jpg",
+            "../images/abolii-col-irkal.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Chalukya Indigo",
+                "hex": "#1D2A44",
+                "image": "../images/abolii-about-loom.jpg"
+            },
+            {
+                "name": "Ruby Loom",
+                "hex": "#7A202E",
+                "image": "../images/abolii-prod-irkal-detail.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-banarasi-duo-09',
-      pdpId: 'abolii-ivory-11',
-      name: 'Nizam Ivory Silk & Organza Saree',
-      price: '₹22,400',
-      priceNum: 22400,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'banarasi-sarees',
-      categories: ['banarasi-sarees', 'chanderi-sarees', 'festive-sarees'],
-      isNew: true,
-      bestseller: false,
-      availability: 'In Stock',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Wedding & Reception',
-      region: 'Varanasi (UP)',
-      colour: 'Ivory & Antique Gold',
-      colourFamily: 'Warm Ivory',
-      length: '5.5m Saree + 0.9m Woven Blouse',
-      description: 'Ivory mulberry silk anchored with pale champagne-gold paisley motifs inspired by palace archives.',
-      images: ['../images/abolii-collage-duo.jpg', '../images/abolii-ig-5.jpg'],
-      swatches: [
-        { name: 'Ivory & Gold', hex: '#EAE0CE', image: '../images/abolii-collage-duo.jpg' },
-        { name: 'Blush Organza', hex: '#DEC4BA', image: '../images/abolii-prod-rose.jpg' }
-      ]
+        "id": "abolii-kanjeevaram-01",
+        "pdpId": "abolii-kanjeevaram-01",
+        "name": "Rajwada Korvai Crimson Kanjeevaram Saree",
+        "price": "₹32,000",
+        "priceNum": 32000,
+        "compareAtPrice": "₹35,500",
+        "compareAtNum": 35500,
+        "badge": "Save 10%",
+        "badgeType": "sale",
+        "category": "kanjeevaram-sarees",
+        "categories": [
+            "kanjeevaram-sarees"
+        ],
+        "isNew": true,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Three-Shuttle Korvai Zari",
+        "occasion": "Bridal Muhurtham",
+        "region": "Kancheepuram (TN)",
+        "colour": "Imperial Wine & Gold",
+        "colourFamily": "Sindoor Maroon",
+        "length": "5.5 metres + 0.9m running zari-bordered blouse",
+        "description": "An opulent wine-burgundy Kanjeevaram heirloom crafted with wide temple zari borders designed for grand bridal and festive ceremonies.",
+        "images": [
+            "../images/abolii-col-kanjivaram.jpg",
+            "../images/abolii-prod-kanjivaram-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Imperial Wine",
+                "hex": "#5D1729",
+                "image": "../images/abolii-col-kanjivaram.jpg"
+            },
+            {
+                "name": "Forest Emerald",
+                "hex": "#1B4635",
+                "image": "../images/abolii-ig-2.jpg"
+            },
+            {
+                "name": "Sindoor Red",
+                "hex": "#6F1B26",
+                "image": "../images/abolii-about-story.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-midnight-09',
-      pdpId: 'abolii-midnight-09',
-      name: 'Midnight Brocade Banarasi Saree',
-      price: '₹27,900',
-      priceNum: 27900,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Bestseller',
-      badgeType: 'default',
-      category: 'banarasi-sarees',
-      categories: ['banarasi-sarees', 'festive-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Sangeet & Evening',
-      region: 'Varanasi (UP)',
-      colour: 'Midnight Blue & Copper',
-      colourFamily: 'Midnight Indigo',
-      length: '5.5m Saree + 0.9m Indigo Blouse',
-      description: 'Dramatic midnight indigo pure silk traced in rose-copper jangla vines for winter evening galas.',
-      images: ['../images/abolii-ig-6.jpg', '../images/abolii-prod-midnight-detail.jpg'],
-      swatches: [
-        { name: 'Midnight Indigo', hex: '#1E2C49', image: '../images/abolii-ig-6.jpg' },
-        { name: 'Emerald Gold', hex: '#1B4635', image: '../images/abolii-col-banarasi.jpg' }
-      ]
+        "id": "abolii-kanjeevaram-02",
+        "pdpId": "abolii-kanjeevaram-02",
+        "name": "Temple Chakra Antique Gold Kanjeevaram",
+        "price": "₹35,400",
+        "priceNum": 35400,
+        "compareAtPrice": "₹39,000",
+        "compareAtNum": 39000,
+        "badge": "Save 9%",
+        "badgeType": "sale",
+        "category": "kanjeevaram-sarees",
+        "categories": [
+            "kanjeevaram-sarees"
+        ],
+        "isNew": false,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Kanjeevaram Rudraksha & Chakra Border",
+        "occasion": "Temple Ceremonies & Bridal Trousseau",
+        "region": "Kancheepuram (TN)",
+        "colour": "Burgundy & Copper Gold",
+        "colourFamily": "Sindoor Maroon",
+        "length": "5.5 metres + 0.9m korvai blouse",
+        "description": "Macro craftsmanship highlights gleaming circular chakra coins and delicate temple gopuram borders forged on Kancheepuram pit looms.",
+        "images": [
+            "../images/abolii-prod-kanjivaram-detail.jpg",
+            "../images/abolii-col-kanjivaram.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Temple Gold & Wine",
+                "hex": "#B08D57",
+                "image": "../images/abolii-prod-kanjivaram-detail.jpg"
+            },
+            {
+                "name": "Deep Burgundy",
+                "hex": "#5D1729",
+                "image": "../images/abolii-col-kanjivaram.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-veranda-10',
-      pdpId: 'abolii-veranda-10',
-      name: 'Veranda Emerald Kanjivaram',
-      price: '₹28,900',
-      priceNum: 28900,
-      compareAtPrice: '₹32,500',
-      compareAtNum: 32500,
-      badge: 'Save 11%',
-      badgeType: 'sale',
-      category: 'kanjivaram-sarees',
-      categories: ['kanjivaram-sarees', 'festive-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Kanjivaram Korvai',
-      occasion: 'Festive & Puja',
-      region: 'Kancheepuram (TN)',
-      colour: 'Forest Emerald & Gold',
-      colourFamily: 'Emerald Green',
-      length: '5.5m Saree + 0.9m Emerald Blouse',
-      description: 'Deep forest emerald handwoven mulberry silk finished with wide classic temple zari pallus.',
-      images: ['../images/abolii-ig-2.jpg', '../images/abolii-prod-kanjivaram-detail.jpg'],
-      swatches: [
-        { name: 'Forest Emerald', hex: '#1B4734', image: '../images/abolii-ig-2.jpg' },
-        { name: 'Maroon Zari', hex: '#6B1D2F', image: '../images/abolii-ig-3.jpg' }
-      ]
+        "id": "abolii-kanjeevaram-03",
+        "pdpId": "abolii-kanjeevaram-03",
+        "name": "Vairaoosi Emerald Zari Kanjeevaram Saree",
+        "price": "₹28,900",
+        "priceNum": 28900,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "New In",
+        "badgeType": "default",
+        "category": "kanjeevaram-sarees",
+        "categories": [
+            "kanjeevaram-sarees"
+        ],
+        "isNew": true,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Kanjeevaram Vairaoosi Needle-Stripe Silk",
+        "occasion": "Festive Receptions & Mehendi Nights",
+        "region": "Kancheepuram (TN)",
+        "colour": "Peacock Forest Emerald & Gold",
+        "colourFamily": "Emerald Green",
+        "length": "5.5 metres + 0.9m emerald zari blouse",
+        "description": "Deep colonnade-green Kanjeevaram mulberry silk catching warm sunlight through sculptural golden pallu motifs.",
+        "images": [
+            "../images/abolii-ig-2.jpg",
+            "../images/abolii-col-banarasi.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Forest Emerald",
+                "hex": "#1B4734",
+                "image": "../images/abolii-ig-2.jpg"
+            },
+            {
+                "name": "Imperial Wine",
+                "hex": "#5D1729",
+                "image": "../images/abolii-col-kanjivaram.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-ivory-11',
-      pdpId: 'abolii-ivory-11',
-      name: 'Ivory Pearl Zari Border Saree',
-      price: '₹21,000',
-      priceNum: 21000,
-      compareAtPrice: '₹24,000',
-      compareAtNum: 24000,
-      badge: 'Save 13%',
-      badgeType: 'sale',
-      category: 'handloom-sarees',
-      categories: ['handloom-sarees', 'festive-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Handloom Throw-Shuttle',
-      occasion: 'Daytime Elegance',
-      region: 'Artisan Clusters (India)',
-      colour: 'Warm Ivory & Pearl Gold',
-      colourFamily: 'Warm Ivory',
-      length: '5.5m Saree + 0.9m Ivory Blouse',
-      description: 'Luminous warm ivory silk framed by densely woven raised antique gold paisley temple borders.',
-      images: ['../images/abolii-ig-5.jpg', '../images/abolii-prod-silk-detail.jpg'],
-      swatches: [
-        { name: 'Warm Ivory', hex: '#EAE0CE', image: '../images/abolii-ig-5.jpg' },
-        { name: 'Champagne', hex: '#E3D4BC', image: '../images/abolii-col-silk.jpg' }
-      ]
+        "id": "abolii-kanjeevaram-04",
+        "pdpId": "abolii-kanjeevaram-04",
+        "name": "Muhurtham Sindoor Bridal Kanjeevaram",
+        "price": "₹42,000",
+        "priceNum": 42000,
+        "compareAtPrice": "₹46,000",
+        "compareAtNum": 46000,
+        "badge": "Save 9%",
+        "badgeType": "sale",
+        "category": "kanjeevaram-sarees",
+        "categories": [
+            "kanjeevaram-sarees"
+        ],
+        "isNew": false,
+        "bestseller": false,
+        "availability": "Limited Atelier Edition",
+        "fabric": "Mulberry Silk",
+        "weave": "Kanjeevaram Bridal Petni & Yali Motif",
+        "occasion": "Bridal Pheras & Ceremonial Heirloom",
+        "region": "Kancheepuram (TN)",
+        "colour": "Sindoor Red & Heirloom Gold",
+        "colourFamily": "Burnished Gold",
+        "length": "5.5 metres + 0.9m heavy zari blouse",
+        "description": "Architectural sindoor-red bridal Kanjeevaram finished with heirloom zari weight intended to pass gracefully between generations.",
+        "images": [
+            "../images/abolii-about-story.jpg",
+            "../images/abolii-col-bridal.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Sindoor Red",
+                "hex": "#661923",
+                "image": "../images/abolii-about-story.jpg"
+            },
+            {
+                "name": "Rosewood Maroon",
+                "hex": "#7A202E",
+                "image": "../images/abolii-col-bridal.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-golden-07',
-      pdpId: 'abolii-golden-07',
-      name: 'Festive Golden Zari Saree',
-      price: '₹26,400',
-      priceNum: 26400,
-      compareAtPrice: '₹29,500',
-      compareAtNum: 29500,
-      badge: 'Save 11%',
-      badgeType: 'sale',
-      category: 'festive-sarees',
-      categories: ['festive-sarees', 'banarasi-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Tissue Silk',
-      weave: 'Zari Tissue',
-      occasion: 'Festive & Puja',
-      region: 'Varanasi (UP)',
-      colour: 'Ochre Gold',
-      colourFamily: 'Saffron Ochre',
-      length: '5.5m Saree + 0.9m Antique Gold Blouse',
-      description: 'Burnished ochre-gold raw silk brocade shimmering softly with finely woven peacock bands.',
-      images: ['../images/abolii-about-craft.jpg', '../images/abolii-ig-1.jpg'],
-      swatches: [
-        { name: 'Ochre Gold', hex: '#C1922E', image: '../images/abolii-about-craft.jpg' },
-        { name: 'Sunlit Pallu', hex: '#D4A84E', image: '../images/abolii-ig-1.jpg' }
-      ]
+        "id": "abolii-paithani-01",
+        "pdpId": "abolii-paithani-01",
+        "name": "Bangadi Mor Royal Mulberry Paithani Saree",
+        "price": "₹38,500",
+        "priceNum": 38500,
+        "compareAtPrice": "₹42,000",
+        "compareAtNum": 42000,
+        "badge": "Save 8%",
+        "badgeType": "sale",
+        "category": "paithani-sarees",
+        "categories": [
+            "paithani-sarees"
+        ],
+        "isNew": true,
+        "bestseller": true,
+        "availability": "Limited Atelier Edition",
+        "fabric": "Mulberry Silk",
+        "weave": "Yeola Tapestry Interlocked Paithani",
+        "occasion": "Bridal Trousseau",
+        "region": "Paithan (MH)",
+        "colour": "Royal Magenta-Plum & Antique Gold",
+        "colourFamily": "Royal Plum",
+        "length": "5.5 metres + 0.9m gold-bordered silk blouse",
+        "description": "Signature Maharashtra Paithani bathed in deep magenta-plum silk, anchored by jewel-toned peacock roundels along a liquid-gold pallu.",
+        "images": [
+            "../images/abolii-col-paithani.jpg",
+            "../images/abolii-prod-paithani-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Royal Magenta-Plum",
+                "hex": "#6E1E4A",
+                "image": "../images/abolii-col-paithani.jpg"
+            },
+            {
+                "name": "Peshwai Aubergine",
+                "hex": "#4B1F60",
+                "image": "../images/abolii-prod-purple.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-loom-12',
-      pdpId: 'abolii-loom-12',
-      name: 'Crimson Loom Artisan Banarasi',
-      price: '₹36,000',
-      priceNum: 36000,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Artisan Edit',
-      badgeType: 'default',
-      category: 'bridal-sarees',
-      categories: ['bridal-sarees', 'banarasi-sarees', 'handloom-sarees'],
-      isNew: false,
-      bestseller: false,
-      availability: 'Limited Atelier Edition',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Bridal & Pheras',
-      region: 'Varanasi (UP)',
-      colour: 'Crimson & Antique Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Artisan Blouse',
-      description: 'Over 180 hours on single-shuttle wooden looms in rich auspicious crimson and heirloom gold.',
-      images: ['../images/abolii-about-loom.jpg', '../images/abolii-ig-3.jpg'],
-      swatches: [
-        { name: 'Crimson Gold', hex: '#8A1C2A', image: '../images/abolii-about-loom.jpg' },
-        { name: 'Bridal Maroon', hex: '#631823', image: '../images/abolii-col-bridal.jpg' }
-      ]
+        "id": "abolii-paithani-02",
+        "pdpId": "abolii-paithani-02",
+        "name": "Asavali Lotus Peacock Pallu Paithani",
+        "price": "₹44,500",
+        "priceNum": 44500,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "New In",
+        "badgeType": "default",
+        "category": "paithani-sarees",
+        "categories": [
+            "paithani-sarees"
+        ],
+        "isNew": true,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Paithani Tapestry Weave (No Mechanical Jacquard)",
+        "occasion": "Bridal Sangeet",
+        "region": "Paithan (MH)",
+        "colour": "Deep Mulberry Violet & Polychrome Zari",
+        "colourFamily": "Royal Plum",
+        "length": "5.5 metres + 0.9m Paithani bordered blouse",
+        "description": "Macro study of blooming pink lotus petals and crowned dancing peacocks shimmering across a spun-gold Paithani pallu.",
+        "images": [
+            "../images/abolii-prod-paithani-detail.jpg",
+            "../images/abolii-col-paithani.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Mulberry Violet",
+                "hex": "#4F1B3F",
+                "image": "../images/abolii-prod-paithani-detail.jpg"
+            },
+            {
+                "name": "Royal Magenta",
+                "hex": "#6E1E4A",
+                "image": "../images/abolii-col-paithani.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-cotton-13',
-      pdpId: 'abolii-cotton-13',
-      name: 'Heirloom Chanderi Cotton Saree',
-      price: '₹8,900',
-      priceNum: 8900,
-      compareAtPrice: '₹10,500',
-      compareAtNum: 10500,
-      badge: 'Save 15%',
-      badgeType: 'sale',
-      category: 'chanderi-sarees',
-      categories: ['chanderi-sarees', 'handloom-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Handspun Cotton',
-      weave: 'Chanderi Phekwa',
-      occasion: 'Daytime Elegance',
-      region: 'Chanderi (MP)',
-      colour: 'Sandstone Ivory',
-      colourFamily: 'Warm Ivory',
-      length: '5.5m Saree + 0.9m Cotton Blouse',
-      description: 'Breathable organic Chanderi mulmul cotton edged with crisp woven golden temple borders.',
-      images: ['../images/abolii-ig-4.jpg', '../images/abolii-col-handloom.jpg'],
-      swatches: [
-        { name: 'Sandstone Sage', hex: '#C7CFC3', image: '../images/abolii-ig-4.jpg' },
-        { name: 'Warm Cream', hex: '#EFE6D8', image: '../images/abolii-col-silk.jpg' }
-      ]
+        "id": "abolii-paithani-03",
+        "pdpId": "abolii-paithani-03",
+        "name": "Peshwai Aubergine Gold-Border Paithani",
+        "price": "₹36,800",
+        "priceNum": 36800,
+        "compareAtPrice": "₹40,500",
+        "compareAtNum": 40500,
+        "badge": "Save 9%",
+        "badgeType": "sale",
+        "category": "paithani-sarees",
+        "categories": [
+            "paithani-sarees"
+        ],
+        "isNew": false,
+        "bestseller": true,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Yeola Narali & Muniya Border Paithani",
+        "occasion": "Weddings",
+        "region": "Paithan (MH)",
+        "colour": "Peshwai Aubergine & Antique Zari",
+        "colourFamily": "Royal Plum",
+        "length": "5.5 metres + 0.9m silk blouse piece",
+        "description": "Luminous Peshwai aubergine-violet Paithani celebrating centuries of Maratha royal textile patronage with timeless dignity.",
+        "images": [
+            "../images/abolii-prod-purple.jpg",
+            "../images/abolii-prod-paithani-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Peshwai Aubergine",
+                "hex": "#4B1F60",
+                "image": "../images/abolii-prod-purple.jpg"
+            },
+            {
+                "name": "Royal Magenta",
+                "hex": "#6E1E4A",
+                "image": "../images/abolii-col-paithani.jpg"
+            }
+        ]
     },
     {
-      id: 'abolii-paithani-02',
-      pdpId: 'abolii-purple-05',
-      name: 'Peshwai Plum Paithani Silk',
-      price: '₹38,500',
-      priceNum: 38500,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Artisan Edit',
-      badgeType: 'default',
-      category: 'paithani-sarees',
-      categories: ['paithani-sarees', 'bridal-sarees'],
-      isNew: false,
-      bestseller: false,
-      availability: 'Limited Atelier Edition',
-      fabric: 'Mulberry Silk',
-      weave: 'Paithani Mor-Bangadi',
-      occasion: 'Bridal & Pheras',
-      region: 'Paithan (MH)',
-      colour: 'Peshwai Aubergine',
-      colourFamily: 'Royal Plum',
-      length: '5.5m Saree + 0.9m Paithani Blouse',
-      description: 'Traditional Maharashtrian tapestried lotus and peacock motifs over glowing mulberry silk.',
-      images: ['../images/abolii-prod-purple.jpg', '../images/abolii-about-story.jpg'],
-      swatches: [
-        { name: 'Peshwai Aubergine', hex: '#4B1F60', image: '../images/abolii-prod-purple.jpg' },
-        { name: 'Wine Gold', hex: '#5E1822', image: '../images/abolii-ig-3.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-brocade-15',
-      pdpId: 'abolii-brocade-15',
-      name: 'Royal Jasmine Banarasi Edit',
-      price: '₹31,200',
-      priceNum: 31200,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Bestseller',
-      badgeType: 'default',
-      category: 'banarasi-sarees',
-      categories: ['banarasi-sarees', 'bridal-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Wedding & Reception',
-      region: 'Varanasi (UP)',
-      colour: 'Wine Maroon & Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Brocade Blouse',
-      description: 'Densely woven antique gold jangla botanical vines over luminous wine-maroon Katan silk.',
-      images: ['../images/abolii-ig-3.jpg', '../images/abolii-col-bridal.jpg'],
-      swatches: [
-        { name: 'Wine Maroon', hex: '#5E1822', image: '../images/abolii-ig-3.jpg' },
-        { name: 'Bridal Crimson', hex: '#6F1B26', image: '../images/abolii-col-bridal.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-rose-14',
-      pdpId: 'abolii-rose-14',
-      name: 'Gulab Rosewater Organza Saree',
-      price: '₹15,400',
-      priceNum: 15400,
-      compareAtPrice: '₹18,000',
-      compareAtNum: 18000,
-      badge: 'Save 14%',
-      badgeType: 'sale',
-      category: 'chanderi-sarees',
-      categories: ['chanderi-sarees', 'festive-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Kora Organza',
-      weave: 'Chanderi Phekwa',
-      occasion: 'Daytime Elegance',
-      region: 'Chanderi (MP)',
-      colour: 'Rosewater Pink',
-      colourFamily: 'Blush Rose',
-      length: '5.5m Saree + 0.9m Matching Blouse',
-      description: 'Airy rosewater Chanderi organza dotted with muted gold flora for effortless daytime grace.',
-      images: ['../images/abolii-prod-rose.jpg', '../images/abolii-ig-5.jpg'],
-      swatches: [
-        { name: 'Rosewater Pink', hex: '#DEC4BA', image: '../images/abolii-prod-rose.jpg' },
-        { name: 'Ivory Silk', hex: '#EAE0CE', image: '../images/abolii-col-silk.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-festive-group-19',
-      pdpId: 'abolii-kanjivaram-02',
-      name: 'Rajwada Haveli Silk Collection Saree',
-      price: '₹29,800',
-      priceNum: 29800,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'festive-sarees',
-      categories: ['festive-sarees', 'kanjivaram-sarees'],
-      isNew: true,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Kanjivaram Korvai',
-      occasion: 'Wedding & Reception',
-      region: 'Kancheepuram (TN)',
-      colour: 'Crimson & Marigold Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Zari Blouse',
-      description: 'Palace-courtyard inspired heirloom silk saree finished with luminous antique zari borders.',
-      images: ['../images/abolii-collage-festive-group.jpg', '../images/abolii-col-kanjivaram.jpg'],
-      swatches: [
-        { name: 'Sindoor Crimson', hex: '#7A1F28', image: '../images/abolii-collage-festive-group.jpg' },
-        { name: 'Emerald Gold', hex: '#1B4635', image: '../images/abolii-ig-2.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-kanjivaram-20',
-      pdpId: 'abolii-kanjivaram-02',
-      name: 'Temple Korvai Zari Kanjivaram',
-      price: '₹35,400',
-      priceNum: 35400,
-      compareAtPrice: '₹39,000',
-      compareAtNum: 39000,
-      badge: 'Save 9%',
-      badgeType: 'sale',
-      category: 'kanjivaram-sarees',
-      categories: ['kanjivaram-sarees', 'bridal-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Kanjivaram Korvai',
-      occasion: 'Bridal & Pheras',
-      region: 'Kancheepuram (TN)',
-      colour: 'Copper Gold & Wine',
-      colourFamily: 'Burnished Gold',
-      length: '5.5m Saree + 0.9m Korvai Blouse',
-      description: 'Close-knit chakra medallions and heavy temple korvai borders woven by Kancheepuram masters.',
-      images: ['../images/abolii-prod-kanjivaram-detail.jpg', '../images/abolii-col-kanjivaram.jpg'],
-      swatches: [
-        { name: 'Temple Gold', hex: '#B08D57', image: '../images/abolii-prod-kanjivaram-detail.jpg' },
-        { name: 'Deep Burgundy', hex: '#5D1729', image: '../images/abolii-col-kanjivaram.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-paithani-03',
-      pdpId: 'abolii-veranda-10',
-      name: 'Mayur Green Paithani Saree',
-      price: '₹33,200',
-      priceNum: 33200,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'paithani-sarees',
-      categories: ['paithani-sarees', 'handloom-sarees', 'festive-sarees'],
-      isNew: true,
-      bestseller: false,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Paithani Mor-Bangadi',
-      occasion: 'Festive & Puja',
-      region: 'Paithan (MH)',
-      colour: 'Peacock Emerald',
-      colourFamily: 'Emerald Green',
-      length: '5.5m Saree + 0.9m Silk Blouse',
-      description: 'Lustrous peacock-green silk woven with golden mor motifs along traditional Paithani pallus.',
-      images: ['../images/abolii-ig-2.jpg', '../images/abolii-col-banarasi.jpg'],
-      swatches: [
-        { name: 'Peacock Emerald', hex: '#1B4734', image: '../images/abolii-ig-2.jpg' },
-        { name: 'Royal Plum', hex: '#4B1F60', image: '../images/abolii-prod-purple.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-bridal-22',
-      pdpId: 'abolii-bridal-03',
-      name: 'Maharani Bridal Brocade Saree',
-      price: '₹44,500',
-      priceNum: 44500,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'Bridal Edit',
-      badgeType: 'default',
-      category: 'bridal-sarees',
-      categories: ['bridal-sarees', 'banarasi-sarees'],
-      isNew: false,
-      bestseller: true,
-      availability: 'Limited Atelier Edition',
-      fabric: 'Pure Katan Silk',
-      weave: 'Banarasi Kadhua',
-      occasion: 'Bridal & Pheras',
-      region: 'Varanasi (UP)',
-      colour: 'Sindoor Red & Gold',
-      colourFamily: 'Sindoor Maroon',
-      length: '5.5m Saree + 0.9m Bridal Blouse',
-      description: 'Grand royal trousseau brocade drenched in sindoor red silk and intricate antique gold jaals.',
-      images: ['../images/abolii-about-story.jpg', '../images/abolii-prod-bridal-detail.jpg'],
-      swatches: [
-        { name: 'Sindoor Red', hex: '#661923', image: '../images/abolii-about-story.jpg' },
-        { name: 'Rosewood Maroon', hex: '#7A202E', image: '../images/abolii-col-bridal.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-handloom-23',
-      pdpId: 'abolii-craft-16',
-      name: 'Atelier Heritage Zari Saree',
-      price: '₹23,800',
-      priceNum: 23800,
-      compareAtPrice: '₹26,500',
-      compareAtNum: 26500,
-      badge: 'Save 10%',
-      badgeType: 'sale',
-      category: 'handloom-sarees',
-      categories: ['handloom-sarees', 'festive-sarees'],
-      isNew: false,
-      bestseller: false,
-      availability: 'In Stock',
-      fabric: 'Mulberry Silk',
-      weave: 'Handloom Throw-Shuttle',
-      occasion: 'Sangeet & Evening',
-      region: 'Artisan Clusters (India)',
-      colour: 'Wine & Burnished Gold',
-      colourFamily: 'Saffron Ochre',
-      length: '5.5m Saree + 0.9m Handloom Blouse',
-      description: 'Small-batch handloom silk highlighting peacock-inspired zari craftsmanship across the pallu.',
-      images: ['../images/abolii-about-craft.jpg', '../images/abolii-about-loom.jpg'],
-      swatches: [
-        { name: 'Wine & Gold', hex: '#731A26', image: '../images/abolii-about-craft.jpg' },
-        { name: 'Ochre Gold', hex: '#B98D32', image: '../images/abolii-ig-1.jpg' }
-      ]
-    },
-    {
-      id: 'abolii-chanderi-24',
-      pdpId: 'abolii-organza-08',
-      name: 'Champagne Zari Tissue Chanderi',
-      price: '₹17,900',
-      priceNum: 17900,
-      compareAtPrice: '',
-      compareAtNum: 0,
-      badge: 'New In',
-      badgeType: 'default',
-      category: 'chanderi-sarees',
-      categories: ['chanderi-sarees', 'festive-sarees'],
-      isNew: true,
-      bestseller: false,
-      availability: 'In Stock',
-      fabric: 'Tissue Silk',
-      weave: 'Zari Tissue',
-      occasion: 'Sangeet & Evening',
-      region: 'Chanderi (MP)',
-      colour: 'Champagne Gold',
-      colourFamily: 'Warm Ivory',
-      length: '5.5m Saree + 0.9m Satin-Silk Blouse',
-      description: 'Subtle champagne shimmer Chanderi tissue woven with delicate floral medallions.',
-      images: ['../images/abolii-col-silk.jpg', '../images/abolii-prod-silk-detail.jpg'],
-      swatches: [
-        { name: 'Champagne Gold', hex: '#E6DBC4', image: '../images/abolii-col-silk.jpg' },
-        { name: 'Blush Champagne', hex: '#DEC4BA', image: '../images/abolii-prod-rose.jpg' }
-      ]
+        "id": "abolii-paithani-04",
+        "pdpId": "abolii-paithani-04",
+        "name": "Soneri Sunset Zari Buttah Paithani Saree",
+        "price": "₹39,900",
+        "priceNum": 39900,
+        "compareAtPrice": "",
+        "compareAtNum": 0,
+        "badge": "Artisan Edit",
+        "badgeType": "default",
+        "category": "paithani-sarees",
+        "categories": [
+            "paithani-sarees"
+        ],
+        "isNew": false,
+        "bestseller": false,
+        "availability": "In Stock",
+        "fabric": "Mulberry Silk",
+        "weave": "Paithan Tissue & Gold Zari Buttah",
+        "occasion": "Haldi",
+        "region": "Paithan (MH)",
+        "colour": "Soneri Gold & Marigold",
+        "colourFamily": "Burnished Gold",
+        "length": "5.5 metres + 0.9m gold-bordered blouse",
+        "description": "Warm burnished-gold Paithani silhouette that catches chandelier light across grand celebrations and evening ceremonies.",
+        "images": [
+            "../images/abolii-ig-1.jpg",
+            "../images/abolii-prod-paithani-detail.jpg"
+        ],
+        "swatches": [
+            {
+                "name": "Soneri Gold",
+                "hex": "#C99F45",
+                "image": "../images/abolii-ig-1.jpg"
+            },
+            {
+                "name": "Mulberry Violet",
+                "hex": "#4F1B3F",
+                "image": "../images/abolii-prod-paithani-detail.jpg"
+            }
+        ]
     }
-  ];
+];
 
   var COLOR_SWATCH_FACETS = [
-    { name: 'Sindoor Maroon', hex: '#6B1D2F' },
-    { name: 'Emerald Green', hex: '#1B4635' },
-    { name: 'Royal Plum', hex: '#4B1F60' },
-    { name: 'Burnished Gold', hex: '#C99F45' },
-    { name: 'Warm Ivory', hex: '#EAE0CE' },
-    { name: 'Midnight Indigo', hex: '#1E2C49' },
-    { name: 'Blush Rose', hex: '#DEC4BA' },
-    { name: 'Saffron Ochre', hex: '#C1922E' },
-    { name: 'Sage Mist', hex: '#B8C4B8' }
-  ];
+    {
+        "name": "Blush Rose",
+        "hex": "#D8B4A8"
+    },
+    {
+        "name": "Sage Mist",
+        "hex": "#B8C4B8"
+    },
+    {
+        "name": "Warm Ivory",
+        "hex": "#EAE0CE"
+    },
+    {
+        "name": "Midnight Indigo",
+        "hex": "#1E2C49"
+    },
+    {
+        "name": "Sindoor Maroon",
+        "hex": "#6F1B26"
+    },
+    {
+        "name": "Emerald Green",
+        "hex": "#1B4734"
+    },
+    {
+        "name": "Royal Plum",
+        "hex": "#4B1F60"
+    },
+    {
+        "name": "Burnished Gold",
+        "hex": "#C99F45"
+    }
+];
 
   var PRICE_BRACKETS = [
     { key: 'under-15', label: 'Under ₹15,000', min: 0, max: 14999 },
@@ -1356,8 +1378,8 @@
               compareAtNum: dp.compareAtNum || 0,
               badge: dp.badge || (dp.isNew ? 'New In' : ''),
               badgeType: dp.compareAtNum > dp.priceNum ? 'sale' : 'default',
-              category: dp.category || 'silk-sarees',
-              categories: dp.categories && dp.categories.length ? dp.categories : [dp.category || 'silk-sarees'],
+              category: dp.category || 'maheshwari-sarees',
+              categories: dp.categories && dp.categories.length ? dp.categories : [dp.category || 'maheshwari-sarees'],
               isNew: !!dp.isNew,
               bestseller: !!dp.bestseller,
               availability: dp.stock > 0 ? 'In Stock' : 'Out of Stock',
@@ -1365,12 +1387,12 @@
               fabric: dp.fabric || 'Pure Mulberry Silk',
               weave: dp.weave || 'Handloom Heritage',
               occasion: dp.occasion || 'Wedding & Festive',
-              region: dp.region || 'Varanasi (UP)',
+              region: dp.region || 'Maheshwar (MP)',
               colour: dp.colour || 'Royal Maroon',
               colourFamily: dp.colour || 'Royal Maroon',
               length: dp.length || '5.5m Saree + 0.9m Blouse',
               description: dp.description || '',
-              images: (dp.images && dp.images.length ? dp.images : ['images/abolii-col-banarasi.jpg']).map(function (im) { return im.indexOf('http') === 0 || im.indexOf('../') === 0 ? im : '../' + im.replace(/^\//, ''); }),
+              images: (dp.images && dp.images.length ? dp.images : ['images/abolii-col-maheshwari.jpg']).map(function (im) { return im.indexOf('http') === 0 || im.indexOf('../') === 0 ? im : '../' + im.replace(/^\//, ''); }),
               swatches: (dp.swatches || []).map(function (sw) { return Object.assign({}, sw, { image: sw.image && sw.image.indexOf('../') !== 0 && sw.image.indexOf('http') !== 0 ? '../' + sw.image.replace(/^\//, '') : sw.image }); })
             });
           }

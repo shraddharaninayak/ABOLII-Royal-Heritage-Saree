@@ -270,14 +270,10 @@
 
     var filterOptions = [
       { key: 'all', label: 'All Sarees' },
-      { key: 'banarasi-sarees', label: 'Banarasi' },
-      { key: 'kanjivaram-sarees', label: 'Kanjivaram' },
-      { key: 'silk-sarees', label: 'Pure Silk' },
-      { key: 'handloom-sarees', label: 'Handloom' },
-      { key: 'organza-sarees', label: 'Organza' },
-      { key: 'cotton-sarees', label: 'Cotton' },
-      { key: 'bridal-sarees', label: 'Bridal' },
-      { key: 'festive-sarees', label: 'Festive' }
+      { key: 'maheshwari-sarees', label: 'Maheshwari Sarees' },
+      { key: 'irkal-sarees', label: 'Irkal Sarees' },
+      { key: 'kanjeevaram-sarees', label: 'Kanjeevaram Sarees' },
+      { key: 'paithani-sarees', label: 'Paithani Sarees' }
     ];
 
     if (pillsWrap) {
@@ -376,7 +372,7 @@
     if (!rootEl || !window.ABOLII_CATALOG) return;
 
     var params = new URLSearchParams(window.location.search);
-    var itemId = params.get('item') || 'abolii-banarasi-01';
+    var itemId = params.get('item') || 'abolii-maheshwari-01';
     var product = window.ABOLII_CATALOG.products.find(function (p) {
       return p.id === itemId || p.slug === itemId;
     }) || window.ABOLII_CATALOG.products[0];

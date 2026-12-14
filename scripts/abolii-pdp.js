@@ -20,64 +20,64 @@
   ];
 
   var PDP_ENRICHMENTS = {
-    'abolii-banarasi-01': {
-      weave: 'Banarasi',
-      stock: 6,
-      compareAtPrice: '₹28,000',
-      compareAtNum: 28000,
-      blousePiece: 'Included (0.9m Unstitched Katan Brocade Blouse)',
+    'abolii-maheshwari-01': {
+      weave: 'Maheshwari Reversible Bugdi Zari',
+      stock: 8,
+      compareAtPrice: '₹17,200',
+      compareAtNum: 17200,
+      blousePiece: 'Included (0.9m Unstitched Silk-Cotton Blouse)',
       rating: 4.9,
       reviewCount: 3,
       extraImages: [
-        'images/abolii-col-banarasi.jpg',
-        'images/abolii-ig-2.jpg',
-        'images/abolii-prod-banarasi-detail.jpg',
+        'images/abolii-col-maheshwari.jpg',
+        'images/abolii-col-silk.jpg',
+        'images/abolii-prod-maheshwari-detail.jpg',
         'images/abolii-about-craft.jpg',
-        'images/abolii-about-loom.jpg'
+        'images/abolii-col-handloom.jpg'
       ]
     },
-    'abolii-kanjivaram-02': {
-      weave: 'Kanjivaram Korvai',
+    'abolii-irkal-01': {
+      weave: 'Ilkal Tope-Teni Loop Join & Kasuti',
+      stock: 6,
+      compareAtPrice: '₹18,900',
+      compareAtNum: 18900,
+      blousePiece: 'Included (0.9m Running Pitloom Blouse)',
+      rating: 4.9,
+      extraImages: [
+        'images/abolii-col-irkal.jpg',
+        'images/abolii-ig-3.jpg',
+        'images/abolii-prod-irkal-detail.jpg',
+        'images/abolii-about-loom.jpg',
+        'images/abolii-about-craft.jpg'
+      ]
+    },
+    'abolii-kanjeevaram-01': {
+      weave: 'Three-Shuttle Korvai Zari',
       stock: 4,
       compareAtPrice: '₹35,500',
       compareAtNum: 35500,
       blousePiece: 'Included (0.9m Running Zari Border Blouse)',
-      rating: 4.9,
+      rating: 5.0,
       extraImages: [
         'images/abolii-col-kanjivaram.jpg',
         'images/abolii-ig-2.jpg',
         'images/abolii-prod-kanjivaram-detail.jpg',
-        'images/abolii-about-craft.jpg',
-        'images/abolii-ig-3.jpg'
+        'images/abolii-about-story.jpg',
+        'images/abolii-about-craft.jpg'
       ]
     },
-    'abolii-bridal-03': {
-      weave: 'Archival Bridal Katan',
-      stock: 3,
-      compareAtPrice: '₹46,000',
-      compareAtNum: 46000,
-      blousePiece: 'Included (0.9m Gold-Trimmed Maroon Blouse)',
+    'abolii-paithani-01': {
+      weave: 'Yeola Tapestry Interlocked Paithani',
+      stock: 4,
+      compareAtPrice: '₹42,000',
+      compareAtNum: 42000,
+      blousePiece: 'Included (0.9m Gold-Bordered Mulberry Blouse)',
       rating: 5.0,
       extraImages: [
-        'images/abolii-about-story.jpg',
-        'images/abolii-col-bridal.jpg',
-        'images/abolii-prod-bridal-detail.jpg',
-        'images/abolii-about-craft.jpg',
-        'images/abolii-ig-3.jpg'
-      ]
-    },
-    'abolii-tissue-04': {
-      weave: 'Spun Gold Tissue',
-      stock: 8,
-      compareAtPrice: '₹21,000',
-      compareAtNum: 21000,
-      blousePiece: 'Included (0.9m Gold Tissue Blouse)',
-      rating: 4.8,
-      extraImages: [
+        'images/abolii-col-paithani.jpg',
+        'images/abolii-prod-purple.jpg',
+        'images/abolii-prod-paithani-detail.jpg',
         'images/abolii-ig-1.jpg',
-        'images/abolii-col-silk.jpg',
-        'images/abolii-prod-silk-detail.jpg',
-        'images/abolii-ig-5.jpg',
         'images/abolii-about-craft.jpg'
       ]
     }
@@ -285,11 +285,11 @@
     var pool = (enrich && enrich.extraImages) ? enrich.extraImages.slice() : product.images.slice();
     pool[0] = activeImg;
     var fallbacks = [
-      'images/abolii-col-banarasi.jpg',
-      'images/abolii-ig-2.jpg',
-      'images/abolii-prod-banarasi-detail.jpg',
-      'images/abolii-about-craft.jpg',
-      'images/abolii-about-loom.jpg'
+      'images/abolii-col-maheshwari.jpg',
+      'images/abolii-col-irkal.jpg',
+      'images/abolii-prod-kanjivaram-detail.jpg',
+      'images/abolii-prod-paithani-detail.jpg',
+      'images/abolii-about-craft.jpg'
     ];
     while (pool.length < 5) {
       pool.push(fallbacks[pool.length % fallbacks.length]);
@@ -306,7 +306,7 @@
     if (!window.ABOLII_CATALOG || !window.ABOLII_CATALOG.products) return;
 
     var params = new URLSearchParams(window.location.search);
-    var itemId = params.get('item') || 'abolii-banarasi-01';
+    var itemId = params.get('item') || 'abolii-maheshwari-01';
     var product = window.ABOLII_CATALOG.products.find(function (p) {
       return p.id === itemId || p.slug === itemId;
     }) || window.ABOLII_CATALOG.products[0];
